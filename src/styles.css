@@ -367,3 +367,28 @@ details.more[open] summary { color: var(--text); }
 .vec-sliders .control { margin-bottom: 4px; }
 .chip.play.on { background: #e4572e; color: #fff; border-color: #e4572e; }
 .flow-help { margin: 2px 0 12px; }
+
+/* ---------- segmented switch (Topic 24: cylindrical / spherical) and the f color bar ---------- */
+.seg { display: flex; flex-wrap: wrap; gap: 0; margin-top: 4px; }
+.seg button {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.seg button + button { border-left: none; }
+.seg button:first-child { border-radius: 6px 0 0 6px; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.colorbar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; }
+.colorbar {
+  display: inline-block;
+  width: 90px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725);
+}
+.viewer-overlay, .viewer-buttons { z-index: 10; }

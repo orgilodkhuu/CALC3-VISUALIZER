@@ -36,8 +36,12 @@ src/
   scenes/Vec3Scene.jsx       3D vectors: cross product with its parallelogram, plane through three points (Topic 18)
   scenes/Field3Scene.jsx     3D vector fields: arrows, two paths A/B, curl as the best paddle-wheel axis,
                              flux out of a small box (Topics 12, 17, 21)
+  scenes/SolidScene.jsx      solids from triple-integral bounds (slice + inner stick), small pieces ΔV with
+                             Σ f ΔV vs ∭, cylindrical/spherical coordinates, one measured piece dV (Topics 22, 24)
+  scenes/LevelScene.jsx      f: R^3 -> R: level surfaces f = c, gradient at a point (Topic 11)
   components/Field3.jsx      shared 3D field pieces: useField3, instanced field arrows, 3D paddle wheel
   components/BoundsInputs.jsx  "Your own" region typed as iterated-integral bounds
+  components/TripleBoundsInputs.jsx  "Your own" solid typed as triple-integral bounds (rect, cyl, sph)
   components/FieldLayer.jsx  shared field pieces: useField, arrows, paths, paddle wheel, curl shading
   components/Viewer3D.jsx    3D stage: math coords (z up), auto camera fit, z-squeeze, reset
   components/Axes.jsx        axes, grid, numbers; Label3D for camera-facing text
@@ -49,8 +53,10 @@ src/
   lib/contours.js            marching squares for level curves
   lib/vec3.js                3D vectors, fields with symbolic curl/div, 3D paths and line integrals, box fluxes
   lib/integrals.js           bounds (dy dx, dx dy, dr dθ, dθ dr), iterated integrals, box and wedge sums
+  lib/triple.js              triple bounds in x y z / r θ z / ρ θ φ, ∭ as written, piece sums, faces of the solid
+  lib/levels.js              level surfaces f(x, y, z) = c by marching tetrahedra
   lib/paths.js               paths r(t), Riemann sums, line integrals, regions, double integrals
-public/fonts/                Inter font, bundled so labels work offline
+public/fonts/                Inter font, bundled so labels work offline (inter-math-*: with Greek and math symbols)
 ```
 
 ## Adding a tab

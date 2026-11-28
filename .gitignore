@@ -1,3 +1,6 @@
 node_modules
 dist
 .DS_Store
+
+# Instructor worksheets (local only; not for the public repo)
+worksheets/

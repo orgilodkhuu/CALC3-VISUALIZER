@@ -8,6 +8,9 @@ export const AXIS_COLORS = { x: '#d62728', y: '#2ca02c', z: '#1f5fd6' }
 // Fonts ship with the app (public/fonts) so it works offline in a classroom.
 const FONT = `${import.meta.env.BASE_URL}fonts/inter-latin-400-normal.woff`
 const FONT_BOLD = `${import.meta.env.BASE_URL}fonts/inter-latin-700-normal.woff`
+// Inter with Greek letters and math symbols (Δ, θ, ρ, φ, π, ², √), for labels that need them.
+const FONT_MATH = `${import.meta.env.BASE_URL}fonts/inter-math-regular.woff`
+const FONT_MATH_BOLD = `${import.meta.env.BASE_URL}fonts/inter-math-bold.woff`
 
 /**
  * Camera-facing text, hidden behind surfaces (depth-tested). Position is in SCENE coords
@@ -17,7 +20,7 @@ export function Label3D({ position, children, size = 0.3, color = '#2b333b', bol
   return (
     <Billboard position={position}>
       <Text
-        font={bold ? FONT_BOLD : FONT}
+        font={/[^\x00-\x7f]/.test(String(children)) ? (bold ? FONT_MATH_BOLD : FONT_MATH) : bold ? FONT_BOLD : FONT}
         fontSize={size}
         color={color}
         anchorX="center"
@@ -112,3 +115,4 @@ export default function Axes({ bounds, zScale = 1, showGrid = true, showTicks = 
     </group>
   )
 }
+

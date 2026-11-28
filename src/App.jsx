@@ -10,6 +10,8 @@ import BoxesScene from './scenes/BoxesScene.jsx'
 import RegionScene from './scenes/RegionScene.jsx'
 import Vec3Scene from './scenes/Vec3Scene.jsx'
 import Field3Scene from './scenes/Field3Scene.jsx'
+import SolidScene from './scenes/SolidScene.jsx'
+import LevelScene from './scenes/LevelScene.jsx'
 
 // Which scene draws a tab (config `scene`); surfaces are the default.
 const SCENES = {
@@ -23,6 +25,8 @@ const SCENES = {
   region: RegionScene,
   vec3: Vec3Scene,
   field3: Field3Scene,
+  solid: SolidScene,
+  level: LevelScene,
 }
 
 /** URL: #/<topic>/<problem>, e.g. #/2/3a, so the professor can bookmark a problem. */
