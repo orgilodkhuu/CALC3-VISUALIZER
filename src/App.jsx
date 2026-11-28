@@ -12,6 +12,8 @@ import Vec3Scene from './scenes/Vec3Scene.jsx'
 import Field3Scene from './scenes/Field3Scene.jsx'
 import SolidScene from './scenes/SolidScene.jsx'
 import LevelScene from './scenes/LevelScene.jsx'
+import SurfaceScene from './scenes/SurfaceScene.jsx'
+import GaussScene from './scenes/GaussScene.jsx'
 
 // Which scene draws a tab (config `scene`); surfaces are the default.
 const SCENES = {
@@ -27,6 +29,8 @@ const SCENES = {
   field3: Field3Scene,
   solid: SolidScene,
   level: LevelScene,
+  surf: SurfaceScene,
+  gauss: GaussScene,
 }
 
 /** URL: #/<topic>/<problem>, e.g. #/2/3a, so the professor can bookmark a problem. */

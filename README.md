@@ -35,11 +35,18 @@ src/
   scenes/RegionScene.jsx     regions from iterated-integral bounds, polar coordinates, polar wedges (Topics 14, 16)
   scenes/Vec3Scene.jsx       3D vectors: cross product with its parallelogram, plane through three points (Topic 18)
   scenes/Field3Scene.jsx     3D vector fields: arrows, two paths A/B, curl as the best paddle-wheel axis,
-                             flux out of a small box (Topics 12, 17, 21)
+                             flux out of a small box, ∮ around a small square ÷ ΔA (Topics 12, 17, 20, 21)
   scenes/SolidScene.jsx      solids from triple-integral bounds (slice + inner stick), small pieces ΔV with
                              Σ f ΔV vs ∭, cylindrical/spherical coordinates, one measured piece dV (Topics 22, 24)
   scenes/LevelScene.jsx      f: R^3 -> R: level surfaces f = c, gradient at a point (Topic 11)
+  scenes/SurfaceScene.jsx    parametric surfaces r(s, t): pieces ΔA = u × v, flux Σ F · ΔA vs ∬, Stokes'
+                             small loops adding up to ∮ around the edge (Topics 19, 20)
+  scenes/GaussScene.jsx      divergence theorem: small boxes whose inside faces cancel, ∭ div F vs ∯ F · dA,
+                             dye flowing out of the solid (Topic 23)
   components/Field3.jsx      shared 3D field pieces: useField3, instanced field arrows, 3D paddle wheel
+  components/Surface3.jsx    surface drawing: smooth patches, grid lines, colored pieces, flow through a
+                             surface, dots walking small loops
+  components/PatchInputs.jsx  "Your own" surface: r(s, t) and the s, t limits for each part
   components/BoundsInputs.jsx  "Your own" region typed as iterated-integral bounds
   components/TripleBoundsInputs.jsx  "Your own" solid typed as triple-integral bounds (rect, cyl, sph)
   components/FieldLayer.jsx  shared field pieces: useField, arrows, paths, paddle wheel, curl shading
@@ -54,6 +61,8 @@ src/
   lib/vec3.js                3D vectors, fields with symbolic curl/div, 3D paths and line integrals, box fluxes
   lib/integrals.js           bounds (dy dx, dx dy, dr dθ, dθ dr), iterated integrals, box and wedge sums
   lib/triple.js              triple bounds in x y z / r θ z / ρ θ φ, ∭ as written, piece sums, faces of the solid
+                             (also as outward surface patches)
+  lib/surface.js             parametric surfaces: pieces ΔA, Σ F · ΔA, ∬ F · dA, boundary edges and ∮
   lib/levels.js              level surfaces f(x, y, z) = c by marching tetrahedra
   lib/paths.js               paths r(t), Riemann sums, line integrals, regions, double integrals
 public/fonts/                Inter font, bundled so labels work offline (inter-math-*: with Greek and math symbols)

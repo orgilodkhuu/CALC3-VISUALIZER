@@ -20,7 +20,7 @@ function toTex(node) {
       .toTex({ parenthesis: 'auto', implicit: 'hide' })
       .replace(/\\log\\left\(/g, '\\ln\\left(')
       .replace(/\\mathrm\{ln\}/g, '\\ln')
-      .replace(/\\mathrm\{t\}/g, 't') // math.js typesets t as the unit "tonne"
+      .replace(/\\mathrm\{([ts])\}/g, '{$1}') // math.js typesets t, s as units (tonne, second)
       .replace(/~\\(sin|cos|tan|ln)/g, '\\,\\$1')
   } catch {
     return node.toString()

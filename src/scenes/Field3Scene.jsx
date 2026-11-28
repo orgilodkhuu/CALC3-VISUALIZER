@@ -9,6 +9,8 @@ import Tex from '../components/Tex.jsx'
 import RichText from '../components/RichText.jsx'
 import { compileFormula, fmt } from '../lib/formula.js'
 import { add, sub, scale, dot, norm, makePath3, samplePath3, lineIntegral3, boxFluxes, fromAngles, toAngles } from '../lib/vec3.js'
+import { frame } from '../lib/surface.js'
+import { ColoredQuads } from '../components/Surface3.jsx'
 
 /**
  * Vector fields F: R³ → R³ (Topics 12, 17, 21). Config fields (examples override any):
@@ -16,10 +18,12 @@ import { add, sub, scale, dot, norm, makePath3, samplePath3, lineIntegral3, boxF
  *         'paths'  two paths A and B from P to Q; ∫_A vs ∫_B; curl F = 0 check; f(Q) − f(P) if `potential`
  *         'curl'   paddle wheel at a point with an axle you aim (two angle sliders): it spins at
  *                  (curl F · u)/2, fastest along curl F (the worksheet definition)
+ *         'loop'   small square of side h around a point, perpendicular to a vector a (component sliders),
+ *                  walked by the right-hand rule: ∮ F · dr ÷ ΔA → curl F · a/‖a‖, the 2D curl around a (Topic 20)
  *         'div'    small box with its lower-left-back corner at a point: outward flux through the 6 faces
  *                  ÷ volume → div F as the box shrinks (worksheet #3)
  *   F: ['0', '-z', 'y'], box: [-L, L] (grid range), grid (points per side), scale (arrow length factor),
- *   paths: [specA, specB] (lib/vec3.js), potential, point, axis, size, caption.
+ *   paths: [specA, specB] (lib/vec3.js), potential, point, axis (curl, loop: the vector a), size, caption.
  * "Your own…": F (and the point, or the end points P and Q for 'paths'), kept in the tab's store.
  */
 export default function Field3Scene({ problem, examples, exampleIndex = 0, onExample, onCustom }) {
@@ -37,7 +41,7 @@ export default function Field3Scene({ problem, examples, exampleIndex = 0, onExa
         <TripleInput label="End Q" value={cfg.Q ?? [1, 1, 1]} onChange={(v) => onCustom({ Q: v })} />
         <div className="help">Path A: straight line. Path B: x first, then y, then z.</div>
       </>
-    ) : mode === 'curl' || mode === 'div' ? (
+    ) : mode === 'curl' || mode === 'div' || mode === 'loop' ? (
       <TripleInput label={mode === 'div' ? 'Corner (a, b, c)' : 'Point (a, b, c)'} value={cfg.point ?? [0, 0, 0]} onChange={(v) => onCustom({ point: v })} />
     ) : (
       <div className="control">
@@ -72,6 +76,7 @@ export default function Field3Scene({ problem, examples, exampleIndex = 0, onExa
   if (mode === 'paths') return <PathsMode {...props} />
   if (mode === 'curl') return <CurlMode {...props} />
   if (mode === 'div') return <DivMode {...props} />
+  if (mode === 'loop') return <LoopMode {...props} />
   return <FieldMode {...props} />
 }
 
@@ -461,6 +466,131 @@ function DivMode({ cfg, F, field, panelTop }) {
               ))}
             </tbody>
           </table>
+        </details>
+      </aside>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ loop (Topic 20) */
+
+function LoopMode({ cfg, F, field, panelTop }) {
+  const p = cfg.point ?? [0, 0, 0]
+  const [a, setA] = useState(cfg.axis ?? [0, 0, 1])
+  const [h, setH] = useState(cfg.size ?? 0.5)
+  const na = norm(a)
+  const ok = na > 1e-9
+  const [e1, e2, u] = frame(ok ? a : [0, 0, 1])
+  const c = field.ok ? field.curl.fn(...p) : [0, 0, 0]
+  const nc = norm(c)
+  const around = dot(c, u)
+  // The square, corners counter-clockwise around a (right-hand rule).
+  const corners = [
+    add(p, add(scale(e1, -h / 2), scale(e2, -h / 2))),
+    add(p, add(scale(e1, h / 2), scale(e2, -h / 2))),
+    add(p, add(scale(e1, h / 2), scale(e2, h / 2))),
+    add(p, add(scale(e1, -h / 2), scale(e2, h / 2))),
+  ]
+  const key = corners.flat().join()
+  const circ = useMemo(() => (F ? lineIntegral3(F, makePath3({ type: 'poly', pts: [...corners, corners[0]] }), 4000) : NaN), [F, key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const dA = h * h
+  const L = 1.2
+  const bounds = useMemo(() => ({ x: [p[0] - L, p[0] + L], y: [p[1] - L, p[1] + L], z: [p[2] - L, p[2] + L] }), [p[0], p[1], p[2]]) // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => {
+    if (!F) return []
+    const out = []
+    const n = 5
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)
+        for (let k = 0; k < n; k++) {
+          const q = [p[0] - L + (2 * L * i) / (n - 1), p[1] - L + (2 * L * j) / (n - 1), p[2] - L + (2 * L * k) / (n - 1)]
+          const v = F(...q)
+          if (v.every(Number.isFinite)) out.push([q, v])
+        }
+    return out
+  }, [F, p[0], p[1], p[2]]) // eslint-disable-line react-hooks/exhaustive-deps
+  const maxLen = Math.max(...items.map(([, v]) => norm(v)), 1e-9)
+  const k = (0.9 * (L / 2)) / maxLen
+  // F along the square, on the same scale as the field.
+  const edgeArrows = useMemo(() => {
+    if (!F) return []
+    const out = []
+    for (let e = 0; e < 4; e++)
+      for (const t of [0.25, 0.75]) {
+        const q = add(corners[e], scale(sub(corners[(e + 1) % 4], corners[e]), t))
+        const v = F(...q)
+        if (v.every(Number.isFinite)) out.push([q, v])
+      }
+    return out
+  }, [F, key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const dirArrows = corners.map((q, e) => {
+    const d = sub(corners[(e + 1) % 4], q)
+    return [add(q, scale(d, 0.35)), scale(d, 0.3)]
+  })
+  const cShown = nc > 0 ? scale(c, (L * 0.8) / nc) : c
+  const aim = () => nc > 0 && setA(c.map((x) => Number(x.toFixed(2))))
+  const sq = (v) => (Number.isFinite(v) && Math.abs(v) < 1 && v !== 0 ? String(Number(v.toPrecision(3))) : fmt(v, 3))
+
+  const overlay = (
+    <div className="boxes-readout">
+      <div className="result" style={{ color: '#1f4e8c' }}>
+        <Tex>{`\\oint_C \\vec F\\cdot d\\vec r = ${sq(circ)}, \\quad \\Delta A = h^2 = ${sq(dA)}`}</Tex>
+      </div>
+      <div className="result big-result">
+        <Tex>{`\\frac{\\oint_C \\vec F\\cdot d\\vec r}{\\Delta A} = ${fmt(circ / dA, 3)}`}</Tex>
+      </div>
+      <div className="result" style={{ color: '#8e44ad' }}>
+        <Tex>{`\\frac{\\text{curl}\\,\\vec F\\cdot \\vec a}{\\|\\vec a\\|} = ${fmt(around, 3)}, \\quad \\text{curl}\\,\\vec F${vtex(p, 2)} = ${vtex(c)}`}</Tex>
+      </div>
+      <div className="help">Shrink the square: ∮/ΔA → the 2D curl around a. So ∮ around a small loop ≈ curl F · ΔA. Largest when a points along curl F.</div>
+    </div>
+  )
+
+  return (
+    <div className="explorer">
+      <div className="stage">
+        <Viewer3D bounds={bounds} overlay={overlay} fitOrigin={false}>
+          <FieldArrows3D items={items} k={k} opacity={0.4} headMax={L * 0.06} />
+          <ColoredQuads quads={[corners]} colors={[[0.62, 0.7, 0.78]]} opacity={0.35} edges={false} />
+          <Curve3D points={[...corners, corners[0]]} color="#1f4e8c" width={5} />
+          <FieldArrows3D items={dirArrows} k={1} color="#1f4e8c" opacity={1} headMax={Math.min(h * 0.25, L * 0.08)} />
+          <FieldArrows3D items={edgeArrows} k={k} color="#e4572e" opacity={1} headMax={L * 0.07} />
+          {ok && <PaddleWheel3D p={p} u={u} omega={around / 2} radius={Math.max(h * 0.45, L * 0.12)} />}
+          {ok && <Arrow3D from={p} to={add(p, scale(u, L * 0.75))} color="#222" width={4} />}
+          {ok && (
+            <Label3D position={add(p, scale(u, L * 0.85))} size={L * 0.09} color="#222" bold>
+              a
+            </Label3D>
+          )}
+          {nc > 1e-9 && <Arrow3D from={p} to={add(p, cShown)} color="#8e44ad" width={6} />}
+          {nc > 1e-9 && (
+            <Label3D position={add(p, scale(cShown, 1.12))} size={L * 0.09} color="#8e44ad" bold>
+              curl F
+            </Label3D>
+          )}
+        </Viewer3D>
+      </div>
+      <aside className="panel">
+        {panelTop}
+        <div className="current-f">
+          <Tex>{`\\vec a = ${vtex(a, 2)}`}</Tex>
+        </div>
+        {['a₁', 'a₂', 'a₃'].map((lab, i) => (
+          <Slider key={i} label={lab} value={a[i]} min={-10} max={10} step={0.5} onChange={(v) => setA(a.map((x, j) => (j === i ? v : x)))} format={(v) => fmt(v, 2)} />
+        ))}
+        {!ok && <div className="error-msg">a = 0 has no direction: move a slider.</div>}
+        <Slider label="Square side h" value={h} min={0.02} max={1.5} step={0.01} onChange={setH} format={(v) => fmt(v, 2)} />
+        <button className="chip play" onClick={aim} disabled={!(nc > 0)}>
+          Point a along curl F
+        </button>
+        <details className="more">
+          <summary>More</summary>
+          {field.ok && (
+            <div className="current-f">
+              <Tex>{`\\text{curl}\\,\\vec F = \\left(${field.curl.tex.join(',\; ')}\\right)`}</Tex>
+            </div>
+          )}
+          <div className="help">The square is centered at the point, perpendicular to a, and walked counter-clockwise seen from the tip of a (right-hand rule). The paddle wheel spins at (curl F · a/‖a‖)/2.</div>
         </details>
       </aside>
     </div>

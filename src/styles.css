@@ -392,3 +392,8 @@ details.more[open] summary { color: var(--text); }
   background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725);
 }
 .viewer-overlay, .viewer-buttons { z-index: 10; }
+
+/* "Your own" surface patches (Topics 19, 20) */
+.patch-inputs { border-top: 1px solid #e3e7ec; padding-top: 6px; margin-top: 6px; }
+.patch-inputs:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.patch-name { font-weight: 700; margin-bottom: 4px; }

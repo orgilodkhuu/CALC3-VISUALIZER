@@ -113,12 +113,18 @@ export function compileIntegrand3(text, coords = 'rect') {
 // Gauss–Legendre, 8 points.
 const GX = [-0.9602898564975363, -0.7966664774136267, -0.525532409916329, -0.1834346424956498, 0.1834346424956498, 0.525532409916329, 0.7966664774136267, 0.9602898564975363]
 const GW = [0.1012285362903763, 0.2223810344533745, 0.313706645877887, 0.362683783378362, 0.362683783378362, 0.313706645877887, 0.2223810344533745, 0.1012285362903763]
+// x = a + (b − a)(1 − cos πu)/2 puts more points near the ends, where limits like √(9 − y²) change
+// fastest (an exact substitution, so smooth integrands still come out right).
 function gauss(f, a, b, panels) {
   let s = 0
-  const h = (b - a) / panels
+  const h = 1 / panels
   for (let p = 0; p < panels; p++) {
-    const c = a + (p + 0.5) * h
-    for (let k = 0; k < 8; k++) s += GW[k] * f(c + (GX[k] * h) / 2)
+    const c = (p + 0.5) * h
+    for (let k = 0; k < 8; k++) {
+      const u = c + (GX[k] * h) / 2
+      const w = ((b - a) * Math.PI * Math.sin(Math.PI * u)) / 2
+      s += GW[k] * w * f(a + ((b - a) * (1 - Math.cos(Math.PI * u))) / 2)
+    }
   }
   return (s * h) / 2
 }
@@ -246,7 +252,7 @@ export function pieceSum(tb, F, n) {
  */
 // Parameters are kept a hair inside [0, 1], so limits like √(25 − x² − y²) are not evaluated
 // just outside their domain by rounding (which would give NaN).
-const EPS = 1e-7
+const EPS = 1e-12
 const lerp = (p, q, t) => p + (q - p) * (EPS + (1 - 2 * EPS) * t)
 
 /** Fill an (N+1)² grid of xyz points; a point that is still undefined copies the last good one. */
@@ -266,31 +272,107 @@ function fillGrid(N, at) {
   return pts
 }
 
+/**
+ * The six faces of R as maps (s, t) ∈ [0, 1]² → native (outer, middle, inner) values; `side` says which
+ * variable is held at its lower (0) or upper (1) limit.
+ */
+export function faceMaps(tb) {
+  const L = lerp
+  return [
+    ...[['outer lo', 0], ['outer hi', 1]].map(([name, side]) => ({
+      name,
+      held: 0,
+      side,
+      omi: (s, t) => {
+        const o = L(tb.a, tb.b, side)
+        const m = L(tb.mLo(o), tb.mHi(o), s)
+        return [o, m, L(tb.iLo(o, m), tb.iHi(o, m), t)]
+      },
+    })),
+    ...[['middle lo', 0], ['middle hi', 1]].map(([name, side]) => ({
+      name,
+      held: 1,
+      side,
+      omi: (s, t) => {
+        const o = L(tb.a, tb.b, s)
+        const m = L(tb.mLo(o), tb.mHi(o), side)
+        return [o, m, L(tb.iLo(o, m), tb.iHi(o, m), t)]
+      },
+    })),
+    ...[['inner lo', 0], ['inner hi', 1]].map(([name, side]) => ({
+      name,
+      held: 2,
+      side,
+      omi: (s, t) => {
+        const o = L(tb.a, tb.b, s)
+        const m = L(tb.mLo(o), tb.mHi(o), t)
+        return [o, m, L(tb.iLo(o, m), tb.iHi(o, m), side)]
+      },
+    })),
+  ]
+}
+
 export function solidFaces(tb, N = 36) {
-  const faces = []
-  const make = (name, map) => {
-    const pts = fillGrid(N, (s, t) => tb.xyz(...map(s, t)))
-    faces.push({ name, pts, N })
-  }
-  for (const [name, which] of [['outer lo', 0], ['outer hi', 1]])
-    make(name, (s, t) => {
-      const o = lerp(tb.a, tb.b, which)
-      const m = lerp(tb.mLo(o), tb.mHi(o), s)
-      return [o, m, lerp(tb.iLo(o, m), tb.iHi(o, m), t)]
-    })
-  for (const [name, side] of [['middle lo', 0], ['middle hi', 1]])
-    make(name, (s, t) => {
-      const o = lerp(tb.a, tb.b, s)
-      const m = lerp(tb.mLo(o), tb.mHi(o), side)
-      return [o, m, lerp(tb.iLo(o, m), tb.iHi(o, m), t)]
-    })
-  for (const [name, side] of [['inner lo', 0], ['inner hi', 1]])
-    make(name, (s, t) => {
-      const o = lerp(tb.a, tb.b, s)
-      const m = lerp(tb.mLo(o), tb.mHi(o), t)
-      return [o, m, lerp(tb.iLo(o, m), tb.iHi(o, m), side)]
-    })
-  return faces
+  return faceMaps(tb).map((f) => ({
+    name: f.name,
+    pts: fillGrid(N, (s, t) => tb.xyz(...f.omi(s, t))),
+    N,
+  }))
+}
+
+/**
+ * The boundary S of R as surface patches over [0, 1]² (lib/surface.js), each turned to face outward.
+ * Faces that are a point or a line (ρ = 0, the z-axis at φ = 0) and seams (θ = 0 and θ = 2π, walked
+ * both ways) are left out: their flux is 0 or cancels.
+ */
+export function solidPatches(tb) {
+  const maps = faceMaps(tb)
+  const out = []
+  const grids = maps.map((f) => {
+    const g = []
+    for (let j = 0; j <= 6; j++) for (let i = 0; i <= 6; i++) g.push(tb.xyz(...f.omi(i / 6, j / 6)))
+    return g
+  })
+  const all = grids.flat().filter((p) => p.every(Number.isFinite))
+  const size = Math.max(...[0, 1, 2].map((k) => Math.max(...all.map((p) => p[k])) - Math.min(...all.map((p) => p[k]))), 1e-9)
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
+  maps.forEach((f, k) => {
+    // (1 − cos πs)/2: more points near the edges, where √ limits are steep (better flux numbers).
+    const ease = (u) => (1 - Math.cos(Math.PI * u)) / 2
+    const r = (s, t) => tb.xyz(...f.omi(ease(s), ease(t)))
+    // Seam: another face with the same points.
+    const seam = maps.some((_, j) => j !== k && grids[j].every((q, i) => dist(q, grids[k][i]) < size * 1e-6))
+    if (seam) return
+    // Area and orientation from a few sample points: inward = the held variable moving off its limit.
+    let area = 0
+    let vote = 0
+    for (const s of [0.2, 0.5, 0.8])
+      for (const t of [0.2, 0.5, 0.8]) {
+        const h = 1e-4
+        const rs = r(s + h, t).map((v, c) => (v - r(s - h, t)[c]) / (2 * h))
+        const rt = r(s, t + h).map((v, c) => (v - r(s, t - h)[c]) / (2 * h))
+        const n = [rs[1] * rt[2] - rs[2] * rt[1], rs[2] * rt[0] - rs[0] * rt[2], rs[0] * rt[1] - rs[1] * rt[0]]
+        if (!n.every(Number.isFinite)) continue
+        area += Math.hypot(...n)
+        const omi = f.omi(s, t)
+        const dv = 1e-4 * size
+        const up = [...omi]
+        const dn = [...omi]
+        up[f.held] += dv
+        dn[f.held] -= dv
+        const d = tb.xyz(...up).map((v, c) => v - tb.xyz(...dn)[c])
+        // Which way is "into R" from this face: increasing the held variable if it sits at its lower
+        // limit and the limits are in order.
+        const o = omi[0]
+        const lims = [[tb.a, tb.b], [tb.mLo(o), tb.mHi(o)], [tb.iLo(o, omi[1]), tb.iHi(o, omi[1])]][f.held]
+        const inward = (f.side === 0 ? 1 : -1) * Math.sign(lims[1] - lims[0])
+        const v = inward * (n[0] * d[0] + n[1] * d[1] + n[2] * d[2])
+        if (Number.isFinite(v)) vote += v
+      }
+    if (!(area > size * size * 1e-6)) return
+    out.push({ name: f.name, r, s0: 0, s1: 1, t0: 0, t1: 1, flip: vote > 0 })
+  })
+  return out
 }
 
 /** The slice of R at outer = o: a patch over (middle, inner). */

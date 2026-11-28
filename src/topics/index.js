@@ -18,6 +18,9 @@ import t18 from './t18-cross-product.js'
 import t21 from './t21-divergence.js'
 import t22 from './t22-triple-integrals.js'
 import t24 from './t24-cylindrical-spherical.js'
+import t19 from './t19-surface-integrals.js'
+import t20 from './t20-stokes-theorem.js'
+import t23 from './t23-divergence-theorem.js'
 
 /**
  * MATH 260 topics in syllabus order (numbers match the topic worksheets).
@@ -43,11 +46,11 @@ export const TOPICS = [
   { n: 16, title: 'Polar Coordinates', ...t16 },
   { n: 17, title: 'The 3D Curl', ...t17 },
   { n: 18, title: 'The Cross Product', ...t18 },
-  { n: 19, title: 'Surface Integrals' },
-  { n: 20, title: "Stokes' Theorem" },
+  { n: 19, title: 'Surface Integrals', ...t19 },
+  { n: 20, title: "Stokes' Theorem", ...t20 },
   { n: 21, title: 'Divergence', ...t21 },
   { n: 22, title: 'Triple Integrals', ...t22 },
-  { n: 23, title: 'The Divergence Theorem' },
+  { n: 23, title: 'The Divergence Theorem', ...t23 },
   { n: 24, title: 'Cylindrical & Spherical Coordinates', ...t24 },
   { n: 25, title: 'Continuity & Differentiability' },
   { n: 26, title: 'Optimization, Lagrange Multipliers' },

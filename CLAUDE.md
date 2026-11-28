@@ -18,8 +18,8 @@ npx vite preview     # serve the build (base path /CALC3-VISUALIZER/)
 
 ## Status (Sat 11/28)
 
-- **Done (20 of 27):** 2–18, 21, 22, 24. Topics 11, 22, 24 were built Sat 11/28; check `git log` that they are committed and pushed (last push before them: `0577507 Divergence: show the flow`).
-- **Next:** 19 (surface integrals / flux), 20 (Stokes), 23 (divergence theorem). Suggested: parametric surfaces r(u, v) with ΔA = r_u × r_v Δu Δv (reuse the Topic 18 cross product), Σ F · ΔA vs ∬; Stokes as Green's "small loops add up" in 3D; divergence theorem reusing the Topic 21 box and "Show the flow". Then the **polish phase** (checklist below).
+- **Done (23 of 27):** 2–24. Topics 19, 20, 23 were built Sat 11/28 on branch `topics-19-20-23` (not merged; Oogii reviews first).
+- **Next:** the **polish phase** (checklist below).
 - **Optional / waiting:** 25, 26 (may go unused), 27 (Jacobian: waiting for the worksheet; not in `worksheets/` yet; would reuse `RegionScene`), 1 (review; skipped).
 - Cut order if short on time: 25–26, then 1.
 
@@ -56,14 +56,23 @@ src/scenes/GreenScene.jsx         'green': cells (small loops cancel), green (�
 src/scenes/BoxesScene.jsx         'boxes' (3D): columns f(x_i, y_j) under the surface (Topic 14)
 src/scenes/RegionScene.jsx        'region' (2D): region from bounds + slice, polar coords, polar wedges (14, 16)
 src/scenes/Vec3Scene.jsx          'vec3' (3D): cross product with parallelogram, plane through three points (18)
-src/scenes/Field3Scene.jsx        'field3' (3D F): field, paths, curl (aimable paddle wheel), div (box + Show the flow)
+src/scenes/Field3Scene.jsx        'field3' (3D F): field, paths, curl (aimable paddle wheel), div (box + Show the flow),
+                                  loop (20: small square ⊥ a, a set by component sliders, ∮/ΔA vs curl F · a/‖a‖)
 src/scenes/SolidScene.jsx         'solid' (3D regions, 22, 24): region (solid from triple bounds, slice + inner "stick"),
                                   pieces (n³ boxes or curved pieces colored by f, Σ f ΔV vs ∭), coords (point in
                                   cylindrical/spherical, coordinate surfaces), piece (one measured ΔV)
 src/scenes/LevelScene.jsx         'level' (f: R³→R, 11): level (f = c, c slider, several levels, grad arrows),
                                   gradient (point sliders, level surface through P, ∇f, direction v)
+src/scenes/SurfaceScene.jsx       'surf' (r(s, t), 19, 20): pieces (one piece: u, v, ΔA = u × v), flux (pieces colored
+                                  by F · ΔA, Σ vs ∬, Show the flow), stokes (small loops on the surface, Σ ∮ small
+                                  loops, ∬ curl F · dA vs ∮_C, Walk the small loops). Very tall surfaces squash z.
+src/scenes/GaussScene.jsx         'gauss' (23): cancel (n³ boxes, faces colored by flux, pull apart; inside faces
+                                  cancel), theorem (∭ div F vs ∯ F · dA, S colored by F · n, dye fills R)
 src/components/FieldLayer.jsx     2D: useField, arrows, PathLine, PathDirection, PaddleWheel, CurlShading, DyePuff2D
 src/components/Field3.jsx         3D: useField3, useGrid3, FieldArrows3D (instanced), PaddleWheel3D, DyePuff3D
+src/components/Surface3.jsx       surfaces: SmoothPatches, GridLines, ColoredQuads, PieceTiles, LoopLines, FlowThrough,
+                                  LoopWalkers, signRGB, boxAround
+src/components/PatchInputs.jsx    "Your own" surface: x, y, z (s, t), s and t limits, flip, for each part
 src/components/Controls.jsx       Slider, Toggle, FormulaInput, ExamplePicker, CustomBox, NumBox, PairInput,
                                   TripleInput, RangeInputs, useCompiled
 src/components/BoundsInputs.jsx   "Your own" region as iterated-integral bounds
@@ -74,7 +83,10 @@ src/lib/formula.js           safe math.js compile, partials, curl2D, gradientStr
 src/lib/paths.js             2D paths, riemann(), lineIntegral(), regions, doubleIntegral()
 src/lib/integrals.js         2D bounds (dydx, dxdy, drdt, dtdr), iterated(), boundary(), inside(), boxSum(), wedgeSum()
 src/lib/vec3.js              3D vectors, compileField3 (symbolic curl/div), makePath3, lineIntegral3, boxFluxes
-src/lib/triple.js            triple bounds, iterated3 (adds r / ρ² sin φ), pieceSum, solidFaces, sliceFace, innerStick
+src/lib/triple.js            triple bounds, iterated3 (adds r / ρ² sin φ), pieceSum, solidFaces, sliceFace, innerStick,
+                             solidPatches (the faces of R as outward surface patches, seams and points dropped)
+src/lib/surface.js           parametric surfaces: compileSurface (patches), surfacePieces (u, v, ΔA), pieceFlux,
+                             fluxIntegral, surfaceEdges (boundary vs inner edges/seams), boundaryIntegral, frame
 src/lib/levels.js            sampleGrid (40³), valueRange, levelSurface(grid, c) by marching tetrahedra
 src/lib/contours.js, view.js marching squares, auto z-range, ticks
 ```
@@ -87,7 +99,7 @@ A tab config:
   examples: [{ name: '#8: x² + 2y', f: 'x^2 + 2y', x: [-3, 3], y: [-3, 3], point: [1, 3] }] }
 ```
 
-Solids (22, 24): `bounds: { coords: 'cyl', order: ['theta', 'r', 'z'], outer: [0, 1], middle: ['1', '2'], inner: ['pi', '2pi'] }` with `f` (written order dθ dr dz; the r or ρ² sin φ is added automatically).
+Surfaces (19, 20): `surface: [{ name, r: ['5cos(s)', '5sin(s)', 't'], s: [0, '2pi'], t: [0, 2], flip }]` (several parts allowed, e.g. a cylinder's side and top; `flip: true` uses ΔA = v × u). Solids (22, 23, 24): `bounds: { coords: 'cyl', order: ['theta', 'r', 'z'], outer: [0, 1], middle: ['1', '2'], inner: ['pi', '2pi'] }` with `f` (written order dθ dr dz; the r or ρ² sin φ is added automatically).
 
 **3D labels:** `Label3D` (troika text) only has the glyphs in the bundled fonts; non-ASCII labels use `public/fonts/inter-math-*.woff` (Greek, Δ, ², √, π, ·, −). ∇ is not in it: write "grad f" in 3D labels. A missing glyph makes troika fetch a font from the internet (console "Failed to fetch"; breaks offline).
 
@@ -134,9 +146,14 @@ To add a scene: `src/scenes/XScene.jsx` taking `{ problem, examples, exampleInde
 - **Topic 17:** #4 F = (xyz, x − z, x + y) at (1, 1, 0): curl = (2, 0, 1); 2D curl around (4, 3, 0) = 1.6.
 - **Topic 18:** #1 and #2 (pictures) not in the app; #4 uses v = (3, 0, 0), w = 5(cos π/3, sin π/3, 0).
 - **Topic 21:** #4a div F(1, 2, 3) = 116; #5a 2D div = 3; #5b pictures not reproduced.
-- **Topic 22:** #5's 2nd and 4th integrals are "not possible" as written (not in the app; typing them in "Your own" shows the error). #5c = −20833.33 (−10⁶/48). #6c tetrahedron volume 24. **#6b looks like a typo:** z from x² + y² to 5 over the disk of radius 5 reverses where x² + y² > 5, so as written ∭ = −7200 (volume −589); maybe the middle limits should be ±√(5 − x²) (then ∭ z dV = 125π/3 ≈ 130.9). To ask. #3 (table) and #7 (picture) not in the app.
+- **Topic 22:** #5's 2nd and 4th integrals are "not possible" as written (not in the app; typing them in "Your own" shows the error). #5c = −20833.33 (−10⁶/48). #6c tetrahedron volume 24. **#6b looks like a typo:** z from x² + y² to 5 over the disk of radius 5 reverses where x² + y² > 5, so as written ∭ = −7199.5 (volume −589); maybe the middle limits should be ±√(5 − x²) (then ∭ z dV = 125π/3 ≈ 130.9). To ask. #3 (table) and #7 (picture) not in the app.
 - **Topic 24:** #3: a 4.5π = 14.137, b 144π(1 − cos π/6) = 60.609, c 80000π = 251327, d −137.445. #5 and #6 shown "as given (rectangular)". #4 pictures not in the app.
 - **Topic 11:** #7 lake T has no formula; stand-in T = 15 − (x − 5) + 2(y − 10) + 3(z − 2) + (z − 2)²/2 matches T(5,10,2) = 15, T_x = −1, T_y = 2, T_z = 3, T_zz = 1. #6b's f is not shown (it's the answer). Directional derivative uses the Topic 4 convention f_v = ∇f · v/‖v‖ (#5b: 32/7).
+
+- **Topic 19:** #2 = −2, #4 = 445.5, #5 = π/2 with the outward orientation of the picture (u × v as written points inward: −π/2), #6a 12, #6b −90π, #6c 4 (triangle as r = (3, 2s, t(1 − s))). #1 (pictures), #3 (only parameterizations: shown in "Small pieces") have no F. The sum uses F at the corner r_ij, so it converges slowly (#4: 405 with 9 × 9).
+- **Topic 20:** #2a curl F = (1, 2z − 2, y) = (1, 8, 4) at (3, 4, 5); #2c 9, 4, −4, 8, 6; #2d ∮ ≈ 0.04 and 0.06 (read "perpendicular to the xy-plane … counter-clockwise viewed from above" as a horizontal square). #4 = 78 (C: (2,0,0) → (2,3,0) → (0,3,5) → (0,0,5)); #5 = 0 (side +100π, top −100π). #1 (pictures) not in the app.
+- **Topic 23:** #2 wedge 0 ≤ x ≤ 4, 0 ≤ y ≤ 5, x/2 ≤ z ≤ 2: 80; #3 cylinder along the x-axis, radius 3, 0 ≤ x ≤ 10: 990π ≈ 3110.18. In "Small boxes add up", boxes are kept when the center is in R, so for the wedge the boxes' total (91.6 at n = 8) is the staircase's flux, not 80.
+- `iterated3` now uses a cosine substitution at each level (√ limits are much more accurate): Topic 22 #6b as written is −7199.48 (exact; was −7199.80).
 
 ## Open questions for the instructor
 

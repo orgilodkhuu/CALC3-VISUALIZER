@@ -13,6 +13,8 @@ import { fmt } from '../lib/formula.js'
  *   bounds   { x: [min,max], y: [min,max], z: [min,max] }  the plot box
  *   zScale   display squash for z (1 = true scale)
  *   view     camera direction [x, y, z] from the box center (math coords), optional
+ *   fitOrigin  false: frame the camera on the box only (the axes still go through the origin), for a
+ *              small picture far from the origin (Topic 20's small loop at (3, 4, 5))
  */
 export default function Viewer3D({
   children,
@@ -22,6 +24,7 @@ export default function Viewer3D({
   showTicks = true,
   overlay = null,
   view = null,
+  fitOrigin = true,
 }) {
   const controls = useRef()
   const { x, y, z } = bounds
@@ -50,7 +53,7 @@ export default function Viewer3D({
           </group>
         </ViewContext.Provider>
 
-        <FitCamera bounds={bounds} zScale={zScale} controls={controls} view={view} />
+        <FitCamera bounds={bounds} zScale={zScale} controls={controls} view={view} fitOrigin={fitOrigin} />
         <OrbitControls
           ref={controls}
           makeDefault
@@ -84,12 +87,12 @@ const toThree = (p) => [p[0], p[2], -p[1]]
  * Place the camera so the whole plot box fits the viewer, from a textbook angle
  * (x toward the viewer-left, y to the right, z up). Runs when the box changes.
  */
-function FitCamera({ bounds, zScale, controls, view }) {
+function FitCamera({ bounds, zScale, controls, view, fitOrigin }) {
   const { camera, size } = useThree()
   const ready = size.width > 0 && size.height > 0
   useEffect(() => {
     if (!ready) return
-    const span = (r) => [Math.min(r[0], 0), Math.max(r[1], 0)] // the axes always reach the origin
+    const span = (r) => (fitOrigin ? [Math.min(r[0], 0), Math.max(r[1], 0)] : r) // the axes always reach the origin
     const bx = span(bounds.x)
     const by = span(bounds.y)
     const bz = span(bounds.z).map((v) => v * zScale)
@@ -113,6 +116,6 @@ function FitCamera({ bounds, zScale, controls, view }) {
       ctl.saveState() // "Reset view" returns here
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bounds, zScale, ready])
+  }, [bounds, zScale, ready, fitOrigin])
   return null
 }

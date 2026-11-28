@@ -129,10 +129,12 @@ const GX = [-0.7745966692414834, 0, 0.7745966692414834]
 const GW = [0.5555555555555556, 0.8888888888888888, 0.5555555555555556]
 
 /**
- * Outward flux through each face of the box with lower-left-back corner c and sides s (worksheet #3),
- * by 3×3×(panels²) Gauss points per face. Returns [{ name, normal, center, flux }] (6 faces).
+ * Outward flux through each face of the box with lower-left-back corner c and sides s (a number, or
+ * [Δx, Δy, Δz]) (worksheet #3), by 3×3×(panels²) Gauss points per face.
+ * Returns [{ name, axis, side, normal, center, flux }] (6 faces).
  */
-export function boxFluxes(F, c, s, panels = 3) {
+export function boxFluxes(F, c, sides, panels = 3) {
+  const S = Array.isArray(sides) ? sides : [sides, sides, sides]
   const faces = [
     { name: 'right', axis: 0, side: 1 },
     { name: 'left', axis: 0, side: 0 },
@@ -141,9 +143,10 @@ export function boxFluxes(F, c, s, panels = 3) {
     { name: 'top', axis: 2, side: 1 },
     { name: 'bottom', axis: 2, side: 0 },
   ]
-  const h = s / panels
   return faces.map((f) => {
     const [u, v] = [0, 1, 2].filter((k) => k !== f.axis)
+    const hu = S[u] / panels
+    const hv = S[v] / panels
     const normal = [0, 0, 0]
     normal[f.axis] = f.side ? 1 : -1
     let flux = 0
@@ -152,12 +155,12 @@ export function boxFluxes(F, c, s, panels = 3) {
         for (let i = 0; i < 3; i++)
           for (let j = 0; j < 3; j++) {
             const p = [...c]
-            p[f.axis] = c[f.axis] + f.side * s
-            p[u] = c[u] + (pu + 0.5 + GX[i] / 2) * h
-            p[v] = c[v] + (pv + 0.5 + GX[j] / 2) * h
-            flux += (GW[i] * GW[j] * h * h * dot(F(...p), normal)) / 4
+            p[f.axis] = c[f.axis] + f.side * S[f.axis]
+            p[u] = c[u] + (pu + 0.5 + GX[i] / 2) * hu
+            p[v] = c[v] + (pv + 0.5 + GX[j] / 2) * hv
+            flux += (GW[i] * GW[j] * hu * hv * dot(F(...p), normal)) / 4
           }
-    const center = c.map((ck, k) => ck + (k === f.axis ? f.side * s : s / 2))
+    const center = c.map((ck, k) => ck + (k === f.axis ? f.side * S[k] : S[k] / 2))
     return { ...f, normal, center, flux }
   })
 }
