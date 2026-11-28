@@ -18,10 +18,9 @@ npx vite preview     # serve the build (base path /CALC3-VISUALIZER/)
 
 ## Status (Sat 11/28)
 
-- **Done (23 of 27):** 2–24. Topics 19, 20, 23 were built Sat 11/28 on branch `topics-19-20-23` (not merged; Oogii reviews first).
+- **Done (25 of 27):** 1–25. Topics 19, 20, 23 are on `main`; Topics 1 and 25 were built on branch `topics-1-25` (Oogii reviews before merging).
 - **Next:** the **polish phase** (checklist below).
-- **Optional / waiting:** 25, 26 (may go unused), 27 (Jacobian: waiting for the worksheet; not in `worksheets/` yet; would reuse `RegionScene`), 1 (review; skipped).
-- Cut order if short on time: 25–26, then 1.
+- **Later:** 26 (optimization, Lagrange) and 27 (Jacobian; worksheet not in `worksheets/` yet; would reuse `RegionScene`): not covered in class yet.
 
 ## Working agreements (keep them)
 
@@ -66,12 +65,17 @@ src/scenes/LevelScene.jsx         'level' (f: R³→R, 11): level (f = c, c slid
 src/scenes/SurfaceScene.jsx       'surf' (r(s, t), 19, 20): pieces (one piece: u, v, ΔA = u × v), flux (pieces colored
                                   by F · ΔA, Σ vs ∬, Show the flow), stokes (small loops on the surface, Σ ∮ small
                                   loops, ∬ curl F · dA vs ∮_C, Walk the small loops). Very tall surfaces squash z.
+src/scenes/GraphScene.jsx         'graph' (y = f(x), 1, 25): function (four ways), derivative (Δy/Δx vs f′), integral
+                                  (Σ f(x_i) Δx vs ∫; F(b) − F(a) + warning when f blows up), ftc (Σ Δy = g(b) − g(a)),
+                                  continuity (one-sided limits and slopes, zoom in). f, or data (a table)
+src/scenes/LimitsScene.jsx        'limits' (25): surface near (0, 0), a path (axis, y = mx, y = kx²), limit along it vs f(0, 0)
 src/scenes/GaussScene.jsx         'gauss' (23): cancel (n³ boxes, faces colored by flux, pull apart; inside faces
                                   cancel), theorem (∭ div F vs ∯ F · dA, S colored by F · n, dye fills R)
 src/components/FieldLayer.jsx     2D: useField, arrows, PathLine, PathDirection, PaddleWheel, CurlShading, DyePuff2D
 src/components/Field3.jsx         3D: useField3, useGrid3, FieldArrows3D (instanced), PaddleWheel3D, DyePuff3D
 src/components/Surface3.jsx       surfaces: SmoothPatches, GridLines, ColoredQuads, PieceTiles, LoopLines, FlowThrough,
                                   LoopWalkers, signRGB, boxAround
+src/components/Graph2D.jsx        2D graph with separate x and y scales (fills its box), curveD
 src/components/PatchInputs.jsx    "Your own" surface: x, y, z (s, t), s and t limits, flip, for each part
 src/components/Controls.jsx       Slider, Toggle, FormulaInput, ExamplePicker, CustomBox, NumBox, PairInput,
                                   TripleInput, RangeInputs, useCompiled
@@ -121,7 +125,7 @@ To add a scene: `src/scenes/XScene.jsx` taking `{ problem, examples, exampleInde
 - "Your own…" values are lost on reload; decide whether to save them to localStorage.
 - Long example names are cut off in the dropdown at 1280 (e.g. Topics 12, 17): shorten or widen the panel.
 - Touch/trackpad dragging; performance on a classroom PC (3D arrows in 12, 17, 21; Topic 14 at 30 × 30).
-- Topic 1 is empty: hide it or add a small page. The drawer should mark which topics are ready.
+- The drawer should mark which topics are ready (26, 27 still say "coming soon").
 - Topic 9 "Adding up F · Δr": single-path examples show "Path from the example" in the Path list; show the r(t) formula instead.
 - Topic 10 FTC table: column headers are small.
 - Topic 14: for non-rectangular regions, boxes are kept when their center is in R; maybe say so in the caption.
@@ -154,6 +158,10 @@ To add a scene: `src/scenes/XScene.jsx` taking `{ problem, examples, exampleInde
 - **Topic 20:** #2a curl F = (1, 2z − 2, y) = (1, 8, 4) at (3, 4, 5); #2c 9, 4, −4, 8, 6; #2d ∮ ≈ 0.04 and 0.06 (read "perpendicular to the xy-plane … counter-clockwise viewed from above" as a horizontal square). #4 = 78 (C: (2,0,0) → (2,3,0) → (0,3,5) → (0,0,5)); #5 = 0 (side +100π, top −100π). #1 (pictures) not in the app.
 - **Topic 23:** #2 wedge 0 ≤ x ≤ 4, 0 ≤ y ≤ 5, x/2 ≤ z ≤ 2: 80; #3 cylinder along the x-axis, radius 3, 0 ≤ x ≤ 10: 990π ≈ 3110.18. In "Small boxes add up", boxes are kept when the center is in R, so for the wedge the boxes' total (91.6 at n = 8) is the staircase's flux, not 80.
 - `iterated3` now uses a cosine substitution at each level (√ limits are much more accurate): Topic 22 #6b as written is −7199.48 (exact; was −7199.80).
+
+- **Topic 1:** #6: f(2) = 21, f′(2) = 20, ∫₁³ f = 45.33, ∫₁³ f′ = 40. #8: g(3) = 27, g′(3) = 27(ln 3 + 1) ≈ 56.66, ∫₁⁴ xˣ ≈ 113.34, ∫₁⁴ g′ = 255. #5 table: Δy/Δx at 2 = −10 (forward), left sum ∫₁³ k = 45, ∫₁³ k′ = −34. #4's g has no formula: stand-in g = (18/π) atan(1.5(x − 2)). #2, #7 (units, words) and #9 (rules) not in the app.
+- **Topic 25:** #2's graph has no formula: a piecewise stand-in traced from the picture (hole at −8, asymptote at −1.25, jump at 2; corners at −6, 6, 8, 10; vertical tangent at 1). #3: along y = mx the limit is m/(1 + m²); #4: along y = kx² it is k/(1 + k²) (lines give 0); #5 continuous, not differentiable. #6's pictured fields have no formulas: stand-ins (−y, x)/(x² + y²) (∮ = 2π, ∬ = 0) and (−y, x)(9 − x² − y²) (0 = 0). #7b–d not in the app. One-sided limits use a step of 1e-9: math.js treats numbers within 1e-12 as equal.
+- GreenScene shades curl relative to the largest |curl| inside R (was: the whole view).
 
 ## Open questions for the instructor
 

@@ -34,6 +34,31 @@ export default function GreenScene({ problem, examples, exampleIndex = 0, onExam
   const bPts = useMemo(() => samplePath(boundary, 400), [boundary])
   const lineVal = useMemo(() => (field.F ? lineIntegral(field.F, boundary) : NaN), [field.F, boundary])
   const areaVal = useMemo(() => (field.curl ? doubleIntegral(field.curl.fn, region) : NaN), [field.curl, region])
+  // Shade by the largest |curl| inside R (not the whole view), so R's own colors show clearly.
+  const shadeMax = useMemo(() => {
+    if (!field.curl) return undefined
+    const R = regionToPoly(region)
+    const inR = (x, y) => {
+      if (R.type === 'circle') return Math.hypot(x - R.c[0], y - R.c[1]) <= R.r
+      let c = false
+      for (let i = 0, j = R.pts.length - 1; i < R.pts.length; j = i++) {
+        const [xi, yi] = R.pts[i]
+        const [xj, yj] = R.pts[j]
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c
+      }
+      return c
+    }
+    let m = 0
+    for (let i = 0; i <= 60; i++)
+      for (let j = 0; j <= 60; j++) {
+        const x = xr[0] + ((xr[1] - xr[0]) * i) / 60
+        const y = yr[0] + ((yr[1] - yr[0]) * j) / 60
+        if (!inR(x, y)) continue
+        const v = field.curl.fn(x, y)
+        if (Number.isFinite(v)) m = Math.max(m, Math.abs(v))
+      }
+    return m > 0 ? m : undefined
+  }, [field.curl, region, xr, yr])
 
   // Small cells (rectangle regions only), each with its own counter-clockwise circulation.
   const cells = useMemo(() => {
@@ -74,7 +99,7 @@ export default function GreenScene({ problem, examples, exampleIndex = 0, onExam
                   </clipPath>
                 </defs>
                 <path d={regionD(s)} fill="#eef2f7" />
-                {shade && <CurlShading s={s} curl={field.curl} xr={xr} yr={yr} cell={0.1} clip="green-region" />}
+                {shade && <CurlShading s={s} curl={field.curl} xr={xr} yr={yr} cell={0.1} clip="green-region" max={shadeMax} />}
                 {arrows && <FieldArrows s={s} grid={grid} k={k} opacity={0.55} />}
                 {cells.map((c, i) => (
                   <CellLoop key={i} s={s} c={c} />

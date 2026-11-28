@@ -14,6 +14,8 @@ import SolidScene from './scenes/SolidScene.jsx'
 import LevelScene from './scenes/LevelScene.jsx'
 import SurfaceScene from './scenes/SurfaceScene.jsx'
 import GaussScene from './scenes/GaussScene.jsx'
+import GraphScene from './scenes/GraphScene.jsx'
+import LimitsScene from './scenes/LimitsScene.jsx'
 
 // Which scene draws a tab (config `scene`); surfaces are the default.
 const SCENES = {
@@ -31,6 +33,8 @@ const SCENES = {
   level: LevelScene,
   surf: SurfaceScene,
   gauss: GaussScene,
+  graph: GraphScene,
+  limits: LimitsScene,
 }
 
 /** URL: #/<topic>/<problem>, e.g. #/2/3a, so the professor can bookmark a problem. */

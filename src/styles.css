@@ -397,3 +397,17 @@ details.more[open] summary { color: var(--text); }
 .patch-inputs { border-top: 1px solid #e3e7ec; padding-top: 6px; margin-top: 6px; }
 .patch-inputs:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
 .patch-name { font-weight: 700; margin-bottom: 4px; }
+
+/* ---------- graphs y = f(x) (Topics 1, 25) ---------- */
+.graph-stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.graph-readout { margin: 10px 12px 0; padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: 1.15rem; line-height: 1.7; }
+.graph-readout .result { font-weight: 600; }
+.graph-readout .big-result { font-size: 1.35rem; }
+.graph-box { position: relative; flex: 1; min-height: 240px; }
+.graph2d { position: absolute; inset: 0; }
+.graph2d svg { display: block; touch-action: none; user-select: none; }
+.verbal { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 1.05rem; margin: 0 0 12px; }
+.value-wrap { overflow-x: auto; margin: 0 0 12px; }
+.value-table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 1rem; }
+.value-table th, .value-table td { border: 1px solid var(--border); padding: 4px 8px; text-align: center; white-space: nowrap; }
+.value-table th { background: #f4f6f8; }

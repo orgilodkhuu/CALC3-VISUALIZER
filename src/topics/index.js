@@ -18,6 +18,8 @@ import t18 from './t18-cross-product.js'
 import t21 from './t21-divergence.js'
 import t22 from './t22-triple-integrals.js'
 import t24 from './t24-cylindrical-spherical.js'
+import t01 from './t01-calculus-review.js'
+import t25 from './t25-continuity.js'
 import t19 from './t19-surface-integrals.js'
 import t20 from './t20-stokes-theorem.js'
 import t23 from './t23-divergence-theorem.js'
@@ -28,7 +30,7 @@ import t23 from './t23-divergence-theorem.js'
  * See t02 for the problem config format.
  */
 export const TOPICS = [
-  { n: 1, title: 'Calculus Review' },
+  { n: 1, title: 'Calculus Review', ...t01 },
   { n: 2, title: 'Functions f: ℝ² → ℝ', ...t02 },
   { n: 3, title: 'Partial Derivatives', ...t03 },
   { n: 4, title: 'Directional Derivatives', ...t04 },
@@ -52,7 +54,7 @@ export const TOPICS = [
   { n: 22, title: 'Triple Integrals', ...t22 },
   { n: 23, title: 'The Divergence Theorem', ...t23 },
   { n: 24, title: 'Cylindrical & Spherical Coordinates', ...t24 },
-  { n: 25, title: 'Continuity & Differentiability' },
+  { n: 25, title: 'Continuity & Differentiability', ...t25 },
   { n: 26, title: 'Optimization, Lagrange Multipliers' },
   { n: 27, title: 'Change of Coordinates, The Jacobian' },
 ]

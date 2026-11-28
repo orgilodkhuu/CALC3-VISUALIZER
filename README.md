@@ -41,11 +41,15 @@ src/
   scenes/LevelScene.jsx      f: R^3 -> R: level surfaces f = c, gradient at a point (Topic 11)
   scenes/SurfaceScene.jsx    parametric surfaces r(s, t): pieces ΔA = u × v, flux Σ F · ΔA vs ∬, Stokes'
                              small loops adding up to ∮ around the edge (Topics 19, 20)
+  scenes/GraphScene.jsx      y = f(x): a function four ways, Δy/Δx, Σ f(x_i) Δx, the FTC as Σ Δy, continuity and
+                             differentiability with zoom (Topics 1, 25)
+  scenes/LimitsScene.jsx     limits of f(x, y) at (0, 0) along paths (Topic 25)
   scenes/GaussScene.jsx      divergence theorem: small boxes whose inside faces cancel, ∭ div F vs ∯ F · dA,
                              dye flowing out of the solid (Topic 23)
   components/Field3.jsx      shared 3D field pieces: useField3, instanced field arrows, 3D paddle wheel
   components/Surface3.jsx    surface drawing: smooth patches, grid lines, colored pieces, flow through a
                              surface, dots walking small loops
+  components/Graph2D.jsx     2D graph with separate x and y scales
   components/PatchInputs.jsx  "Your own" surface: r(s, t) and the s, t limits for each part
   components/BoundsInputs.jsx  "Your own" region typed as iterated-integral bounds
   components/TripleBoundsInputs.jsx  "Your own" solid typed as triple-integral bounds (rect, cyl, sph)
