@@ -472,8 +472,12 @@ export default function FunctionExplorer({ problem, examples, exampleIndex = 0, 
 
         {has('direction') && (
           <>
-            <Slider label="Direction: v₁" value={v[0]} min={-6} max={6} step={0.25} onChange={(x) => setV([x, v[1]])} format={(x) => fmt(x, 2)} />
-            <Slider label="Direction: v₂" value={v[1]} min={-6} max={6} step={0.25} onChange={(y) => setV([v[0], y])} format={(y) => fmt(y, 2)} />
+            {/* One direction vector v = (v₁, v₂), set by its two components. */}
+            <div className="current-f">
+              <Tex>{`\\text{Direction } \\vec v = (${fmt(v[0], 2)},\\, ${fmt(v[1], 2)})`}</Tex>
+            </div>
+            <Slider label="v₁ (step in x)" value={v[0]} min={-6} max={6} step={0.25} onChange={(x) => setV([x, v[1]])} format={(x) => fmt(x, 2)} />
+            <Slider label="v₂ (step in y)" value={v[1]} min={-6} max={6} step={0.25} onChange={(y) => setV([v[0], y])} format={(y) => fmt(y, 2)} />
           </>
         )}
 

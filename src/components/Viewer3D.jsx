@@ -71,13 +71,18 @@ export default function Viewer3D({
           Reset view
         </button>
       </div>
-      {(overlay || zScale !== 1) && (
+      {overlay ? (
         <Readout className="viewer-overlay">
           {overlay}
-          {zScale !== 1 && (
-            <div className="zscale-note">z axis compressed to fit</div>
-          )}
+          {zScale !== 1 && <div className="zscale-note">z axis compressed to fit</div>}
         </Readout>
+      ) : (
+        // Only the note: plain, nothing to fold.
+        zScale !== 1 && (
+          <div className="viewer-overlay">
+            <div className="zscale-note">z axis compressed to fit</div>
+          </div>
+        )
       )}
       <div className="viewer-hint">Drag to rotate · scroll to zoom · right-drag to pan</div>
     </div>
