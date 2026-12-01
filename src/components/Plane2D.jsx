@@ -126,7 +126,7 @@ export function Arrow({ s, from, to, color, width = 4, label, labelSide = 1, das
       <polygon points={`${x2},${y2} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`} fill={color} />
       {label && (
         <text x={mx} y={my + 6} textAnchor="middle" className="vec-label" fill={color}>
-          {label}
+          <SubLabel text={label} />
         </text>
       )}
     </g>
@@ -167,5 +167,19 @@ export function Handle({ s, p, onChange, color = '#111', snap = 0.5, label }) {
         </text>
       )}
     </g>
+  )
+}
+
+/** Label text where "v_w" shows w as a subscript (smaller, lowered): SVG text has no subscripts of its own. */
+export function SubLabel({ text }) {
+  const i = String(text).indexOf('_')
+  if (i < 0) return text
+  return (
+    <>
+      {text.slice(0, i)}
+      <tspan baselineShift="sub" fontSize="72%">
+        {text.slice(i + 1)}
+      </tspan>
+    </>
   )
 }
