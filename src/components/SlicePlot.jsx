@@ -76,13 +76,13 @@ export default function SlicePlot({
               <path
                 d={`M${s.x(at)},${s.y(z0)}L${s.x(at + h)},${s.y(z0)}L${s.x(at + h)},${s.y(z1)}`}
                 fill="none"
-                stroke="#7b3fe4"
+                stroke="#8e44ad"
                 strokeWidth="2.5"
               />
-              <text x={(s.x(at) + s.x(at + h)) / 2} y={s.y(z0) + (z1 >= z0 ? 18 : -8)} textAnchor="middle" fill="#7b3fe4" className="legend-text">
+              <text x={(s.x(at) + s.x(at + h)) / 2} y={s.y(z0) + (z1 >= z0 ? 18 : -8)} textAnchor="middle" fill="#8e44ad" className="legend-text">
                 {runLabel ?? `Δ${varName}`}
               </text>
-              <text x={s.x(at + h) + 5} y={(s.y(z0) + s.y(z1)) / 2 + 4} fill="#7b3fe4" className="legend-text">
+              <text x={s.x(at + h) + 5} y={(s.y(z0) + s.y(z1)) / 2 + 4} fill="#8e44ad" className="legend-text">
                 {riseLabel}
               </text>
             </g>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Plane2D, { Arrow, Handle } from '../components/Plane2D.jsx'
 import { Slider, Toggle, ExamplePicker, CustomBox, RangeInputs } from '../components/Controls.jsx'
 import Tex from '../components/Tex.jsx'
+import Readout from '../components/Readout.jsx'
 import RichText from '../components/RichText.jsx'
 import { COLORS, useField, useFieldGrid, FieldArrows, PathDirection, PaddleWheel, CurlShading, signColor, DyePuff2D } from '../components/FieldLayer.jsx'
 import { fmt } from '../lib/formula.js'
@@ -74,7 +75,7 @@ export default function CurlScene({ problem, examples, exampleIndex = 0, onExamp
               </>
             )}
           </Plane2D>
-          <div className="plane-readout">
+          <Readout className="plane-readout">
             {mode === 'loop' ? (
               <>
                 <div className="result">
@@ -115,7 +116,7 @@ export default function CurlScene({ problem, examples, exampleIndex = 0, onExamp
                 )}
               </>
             )}
-          </div>
+          </Readout>
           <div className="viewer-hint">Drag the orange point</div>
         </div>
       </div>

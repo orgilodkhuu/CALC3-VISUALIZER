@@ -603,7 +603,7 @@ function CoordsMode({ problem: cfg, examples, exampleIndex = 0, onExample, onCus
   return (
     <div className="explorer">
       <div className="stage">
-        <Viewer3D bounds={bounds} overlay={overlay} view={[0.8, 0.5, 0.38]}>
+        <Viewer3D bounds={bounds} overlay={overlay} view={[0.8, 0.5, 0.38]} fit={0.8}>
           {surf && coordSurfaces.main.length > 0 && <Patches faces={coordSurfaces.main} color="#7aa6d8" opacity={0.16} edges={false} />}
           {more.theta && <Patches faces={coordSurfaces.theta} color="#2a9d4b" opacity={0.14} edges={false} />}
           {more.other && <Patches faces={coordSurfaces.other} color="#f28e2b" opacity={0.14} edges={false} />}

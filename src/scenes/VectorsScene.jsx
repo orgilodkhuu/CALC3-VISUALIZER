@@ -2,13 +2,14 @@ import { useState } from 'react'
 import Plane2D, { Arrow, Handle } from '../components/Plane2D.jsx'
 import { Slider, Toggle, ExamplePicker, CustomBox, PairInput } from '../components/Controls.jsx'
 import Tex from '../components/Tex.jsx'
+import Readout from '../components/Readout.jsx'
 import RichText from '../components/RichText.jsx'
 import { fmt } from '../lib/formula.js'
 
 // Same colors everywhere: v blue, w orange, results purple.
-const CV = '#1f6fd1'
-const CW = '#e4572e'
-const CR = '#7b3fe4'
+const CV = '#e4572e' // v: orange, w: teal, v + w: purple (as in Topic 18)
+const CW = '#0f8b8d'
+const CR = '#8e44ad'
 const GRAY = '#8a939c'
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]]
@@ -198,7 +199,7 @@ export default function VectorsScene({ problem, examples, exampleIndex = 0, onEx
       <div className="stage">
         <div className="plane-stage">
           <Plane2D xr={xr} yr={yr}>{(s) => draw(s)}</Plane2D>
-          <div className="plane-readout">{readout}</div>
+          <Readout className="plane-readout">{readout}</Readout>
           <div className="viewer-hint">Drag the arrow tips</div>
         </div>
       </div>

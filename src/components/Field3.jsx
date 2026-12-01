@@ -58,7 +58,7 @@ export function useGrid3(F, box, n) {
 }
 
 /** Many arrows at once: one line set for the shafts, one instanced cone mesh for the heads. */
-export function FieldArrows3D({ items, k, color = '#5b6b7c', opacity = 0.9, headMax = 0.3 }) {
+export function FieldArrows3D({ items, k, color = '#4a5868', opacity = 0.9, headMax = 0.3 }) {
   // items: [[from, vector], ...]; drawn from → from + k·vector
   const mesh = useRef()
   const cone = useMemo(() => new THREE.ConeGeometry(1, 1, 12), [])

@@ -41,7 +41,7 @@ export function sliceCurve(fn, axis, value, range, n = 200) {
   return pts
 }
 
-export function Point3D({ p, color = '#111', r = 0.12, label = null }) {
+export function Point3D({ p, color = '#111', r = 0.12, label = null, labelOnTop = false }) {
   const { P, bounds } = useView()
   const size = Math.max(bounds.x[1] - bounds.x[0], bounds.y[1] - bounds.y[0]) / 6
   const pos = P(...p)
@@ -53,7 +53,7 @@ export function Point3D({ p, color = '#111', r = 0.12, label = null }) {
         <meshStandardMaterial color={color} />
       </mesh>
       {label && (
-        <Label3D position={[pos[0], pos[1], pos[2] + 0.45 * size]} size={0.28 * size} color={color}>
+        <Label3D position={[pos[0], pos[1], pos[2] + 0.45 * size]} size={0.28 * size} color={color} onTop={labelOnTop}>
           {label}
         </Label3D>
       )}
@@ -129,7 +129,7 @@ export function LevelCurves3D({ fn, xr, yr, zr, levels, colors, onSurface = true
 }
 
 /** A flat patch z = f0 + m(x - a) + n(y - b) around (a, b): the tangent plane. */
-export function TangentPlane({ a, b, f0, m, n, half, zr, color = '#7b3fe4' }) {
+export function TangentPlane({ a, b, f0, m, n, half, zr, color = '#8e44ad' }) {
   const { zScale } = useView()
   const planes = useClipPlanes(zr)
   const geom = useMemo(() => {
@@ -175,7 +175,7 @@ export function TangentPlane({ a, b, f0, m, n, half, zr, color = '#7b3fe4' }) {
 }
 
 /** Arrow from `from` to `to` (math coords): shaft line + cone head. */
-export function Arrow3D({ from, to, color = '#7b3fe4', width = 5, head = null }) {
+export function Arrow3D({ from, to, color = '#8e44ad', width = 5, head = null }) {
   const { P, bounds } = useView()
   const a = P(...from)
   const b = P(...to)

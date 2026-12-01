@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Plane2D from '../components/Plane2D.jsx'
 import { Slider, Toggle, ExamplePicker, CustomBox, NumBox } from '../components/Controls.jsx'
 import Tex from '../components/Tex.jsx'
+import Readout from '../components/Readout.jsx'
 import RichText from '../components/RichText.jsx'
 import { COLORS, useField, useFieldGrid, FieldArrows, PathLine, PathDirection, CurlShading, signColor } from '../components/FieldLayer.jsx'
 import { fmt } from '../lib/formula.js'
@@ -109,7 +110,7 @@ export default function GreenScene({ problem, examples, exampleIndex = 0, onExam
               </>
             )}
           </Plane2D>
-          <div className="plane-readout">
+          <Readout className="plane-readout">
             {mode === 'cells' && (
               <div className="result">
                 <Tex>{`\\text{Sum of the ${n * n} small loops} = ${fmt(cellSum)}`}</Tex>
@@ -127,7 +128,7 @@ export default function GreenScene({ problem, examples, exampleIndex = 0, onExam
                 <span style={{ color: COLORS.minus }}>■ &lt; 0</span>
               </div>
             )}
-          </div>
+          </Readout>
         </div>
       </div>
 

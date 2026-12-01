@@ -7,7 +7,7 @@ export default {
       title: 'Boxes under the surface',
       scene: 'boxes',
       at: 'low',
-      caption: 'Cut R into pieces Δx × Δy. Each box has height f at one point of its piece. Adding the boxes estimates the volume ∬ f dA; more pieces get closer.',
+      caption: 'Cut R into pieces Δx × Δy. Each box has height f at one point of its piece. Adding the boxes estimates the volume ∬ f dA; more pieces get closer. (For a curved or slanted R, a piece counts when its center is in R.)',
       examples: [
         { name: '#8: ∫₁² ∫₀¹ xy dx dy', f: 'x*y', bounds: { order: 'dxdy', outer: [1, 2], inner: ['0', '1'] } },
         { name: '#8: ∫₁² ∫₀ʸ (x + y) dx dy', f: 'x + y', bounds: { order: 'dxdy', outer: [1, 2], inner: ['0', 'y'] } },

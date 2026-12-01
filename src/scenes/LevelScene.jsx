@@ -202,8 +202,9 @@ function LevelMode({ cfg, examples, exampleIndex, onExample, custom, F, grid, ra
         )}
         <Slider label="Output c" value={cc} min={range[0]} max={range[1]} step={step || 0.01} onChange={setC} format={fmtC} />
         <div className="toggles">
-          <Toggle label="Several levels (contour plot)" checked={several} onChange={setSeveral} />
-          <Toggle label="Gradient vectors ∇f" checked={arrows} onChange={setArrows} />
+          {/* One at a time: both together bury the picture. */}
+          <Toggle label="Several levels (contour plot)" checked={several} onChange={(on) => (setSeveral(on), on && setArrows(false))} />
+          <Toggle label="Gradient vectors ∇f" checked={arrows} onChange={(on) => (setArrows(on), on && setSeveral(false))} />
         </div>
         <details className="more">
           <summary>More</summary>
@@ -221,10 +222,15 @@ function LevelMode({ cfg, examples, exampleIndex, onExample, custom, F, grid, ra
 
 /* ------------------------------------------------------------------ gradient at a point */
 
-function GradientMode({ cfg, examples, exampleIndex, onExample, custom, F, grid, grad, bounds, size, box }) {
-  const [P, setP] = useState(cfg.point ?? [1, 1, 1])
+function GradientMode({ cfg, examples, exampleIndex, onExample, custom, F, grid, grad, bounds, size, box, own, onCustom }) {
+  // In "Your own" the point P and direction v are kept with the other inputs (they survive switching examples).
+  const [PL, setPL] = useState(cfg.point ?? [1, 1, 1])
   const [showDir, setShowDir] = useState(!!cfg.showDir)
-  const [v, setV] = useState(cfg.v ?? [1, 0, 0])
+  const [vL, setVL] = useState(cfg.v ?? [1, 0, 0])
+  const P = own ? cfg.point ?? [1, 1, 1] : PL
+  const setP = own ? (p) => onCustom({ point: p }) : setPL
+  const v = own ? cfg.v ?? [1, 0, 0] : vL
+  const setV = own ? (w) => onCustom({ v: w }) : setVL
   const [neg, setNeg] = useState(false)
   const [surf, setSurf] = useState(true)
 
@@ -253,7 +259,7 @@ function GradientMode({ cfg, examples, exampleIndex, onExample, custom, F, grid,
         <Tex>{`\\|\\nabla f\\| = ${fmt(gl, 3)}`}</Tex> = fastest rate of increase
       </div>
       {showDir && (
-        <div className="result" style={{ color: '#7b3fe4' }}>
+        <div className="result" style={{ color: '#8e44ad' }}>
           <Tex>{`f_{\\vec v} = \\nabla f \\cdot \\tfrac{\\vec v}{\\|\\vec v\\|} = ${fmt(fv, 3)}`}</Tex>
         </div>
       )}
@@ -278,9 +284,9 @@ function GradientMode({ cfg, examples, exampleIndex, onExample, custom, F, grid,
               −grad f
             </Label3D>
           )}
-          {showDir && vShown && <Arrow3D from={P} to={add(P, vShown)} color="#7b3fe4" width={5} />}
+          {showDir && vShown && <Arrow3D from={P} to={add(P, vShown)} color="#8e44ad" width={5} />}
           {showDir && vShown && (
-            <Label3D position={add(P, scale(vShown, 1.15))} size={size * 0.04} color="#7b3fe4" bold>
+            <Label3D position={add(P, scale(vShown, 1.15))} size={size * 0.04} color="#8e44ad" bold>
               v
             </Label3D>
           )}
@@ -307,7 +313,7 @@ function GradientMode({ cfg, examples, exampleIndex, onExample, custom, F, grid,
         </div>
         {showDir && (
           <div className="vec-sliders">
-            <div className="vec-sliders-title" style={{ color: '#7b3fe4' }}>
+            <div className="vec-sliders-title" style={{ color: '#8e44ad' }}>
               <Tex>{`\\vec v = ${vtex(v, 2)}`}</Tex>
             </div>
             {['x', 'y', 'z'].map((a, i) => (

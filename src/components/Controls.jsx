@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { compileFormula } from '../lib/formula.js'
 import Tex from './Tex.jsx'
 
@@ -33,7 +33,7 @@ export function Toggle({ label, checked, onChange }) {
 
 /**
  * Formula box. Calls onCompiled({ fn, tex }) only for valid input, so the last
- * good surface stays on screen while the professor is mid-typing.
+ * good surface stays on screen while the instructor is mid-typing.
  */
 export function FormulaInput({
   label = 'z = f(x, y)',
@@ -95,24 +95,50 @@ export function FormulaInput({
  */
 export function ExamplePicker({ examples, exampleIndex, onExample, ownLabel = 'Your own…' }) {
   if (!examples || examples.length === 0) return null
+  const current = exampleIndex >= examples.length ? ownLabel : examples[exampleIndex]?.name
+  // The native list opens as usual; the closed box shows the whole name, wrapped (long names were cut off).
   return (
     <label className="control">
       <span className="control-row">Example</span>
-      <select value={exampleIndex} onChange={(e) => onExample(Number(e.target.value))}>
-        {examples.map((ex, i) => (
-          <option key={i} value={i}>
-            {ex.name}
-          </option>
-        ))}
-        <option value={examples.length}>{ownLabel}</option>
-      </select>
+      <span className="example-select">
+        <span className="example-face" aria-hidden="true">
+          <span>{current}</span>
+          <span className="example-caret">▾</span>
+        </span>
+        <select value={exampleIndex} onChange={(e) => onExample(Number(e.target.value))} aria-label="Example">
+          {examples.map((ex, i) => (
+            <option key={i} value={i}>
+              {ex.name}
+            </option>
+          ))}
+          <option value={examples.length}>{ownLabel}</option>
+        </select>
+      </span>
     </label>
   )
 }
 
-/** Box that holds the "Your own" inputs, right under the Example dropdown. */
+/** The current tab's "Your own" helpers from App: reset() and the name of the example it started from. */
+export const OwnContext = createContext({ reset: null, from: null })
+
+/**
+ * Box that holds the "Your own" inputs, right under the Example dropdown. Inputs are saved in the browser;
+ * "Start over" copies the example they started from again.
+ */
 export function CustomBox({ children }) {
-  return <div className="custom-box">{children}</div>
+  const { reset, from } = useContext(OwnContext)
+  return (
+    <div className="custom-box">
+      {children}
+      {reset && (
+        <div className="custom-reset">
+          <button className="small" onClick={reset} title={from ? `Copy “${from}” again` : 'Start over'}>
+            ↺ Start over from the example
+          </button>
+        </div>
+      )}
+    </div>
+  )
 }
 
 /**

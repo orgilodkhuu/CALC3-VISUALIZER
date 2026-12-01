@@ -3,6 +3,7 @@ import Plane2D, { Arrow, Handle } from '../components/Plane2D.jsx'
 import { Slider, Toggle, ExamplePicker, CustomBox, FormulaInput, NumBox, PairInput } from '../components/Controls.jsx'
 import BoundsInputs from '../components/BoundsInputs.jsx'
 import Tex from '../components/Tex.jsx'
+import Readout from '../components/Readout.jsx'
 import RichText from '../components/RichText.jsx'
 import { COLORS, curlFill } from '../components/FieldLayer.jsx'
 import { fmt } from '../lib/formula.js'
@@ -187,7 +188,7 @@ function BoundsMode({ cfg, mode, examples, exampleIndex, onExample, onCustom }) 
               </>
             )}
           </Plane2D>
-          <div className={`plane-readout ${readoutCorner(view, edge)}`}>
+          <Readout className={`plane-readout ${readoutCorner(view, edge)}`}>
             {mode === 'region' ? (
               <>
                 <div className="result">
@@ -213,7 +214,7 @@ function BoundsMode({ cfg, mode, examples, exampleIndex, onExample, onCustom }) 
                 {sel && <WedgeNumbers w={sel} dr={W.dr} dt={W.dt} />}
               </>
             )}
-          </div>
+          </Readout>
           {mode === 'wedges' && <div className="viewer-hint">Drag the orange point to measure a wedge</div>}
         </div>
       </div>
@@ -421,7 +422,7 @@ function CoordsMode({ cfg, examples, exampleIndex, onExample, onCustom }) {
               </>
             )}
           </Plane2D>
-          <div className="plane-readout">
+          <Readout className="plane-readout">
             <div className="result big-result">
               <Tex>{`(x, y) = (${fmt(p[0], 2)},\\, ${fmt(p[1], 2)})`}</Tex>
             </div>
@@ -434,7 +435,7 @@ function CoordsMode({ cfg, examples, exampleIndex, onExample, onCustom }) {
             <div className="result">
               <Tex>{`r = \\sqrt{x^2 + y^2},\\quad \\tan\\theta = \\tfrac{y}{x},\\quad x = r\\cos\\theta,\\quad y = r\\sin\\theta`}</Tex>
             </div>
-          </div>
+          </Readout>
           <div className="viewer-hint">Drag the point</div>
         </div>
       </div>

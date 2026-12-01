@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Plane2D, { Arrow, Handle } from '../components/Plane2D.jsx'
 import { FormulaInput, Slider, Toggle, ExamplePicker, CustomBox, RangeInputs, NumBox, PairInput, useCompiled } from '../components/Controls.jsx'
 import Tex from '../components/Tex.jsx'
+import Readout from '../components/Readout.jsx'
 import RichText from '../components/RichText.jsx'
 import { COLORS, useField, useFieldGrid, FieldArrows, PathLine, PathDirection, signColor } from '../components/FieldLayer.jsx'
 import { fmt, gradientStrings } from '../lib/formula.js'
@@ -157,7 +158,7 @@ export default function LineScene({ problem, examples, exampleIndex = 0, onExamp
             <select value={pathIdx} onChange={(e) => setPathIdx(e.target.value === 'own' ? 'own' : Number(e.target.value))}>
               {specs.map((sp, i) => (
                 <option key={i} value={i}>
-                  {sp.name ?? 'Path from the example'}
+                  {sp.name ?? pathLabel(sp)}
                 </option>
               ))}
               <option value="own">Your own r(t)…</option>
@@ -267,7 +268,7 @@ function PositionMode({ cfg, xr, yr, own, onCustom }) {
             </>
           )}
         </Plane2D>
-        <div className="plane-readout">
+        <Readout className="plane-readout">
           <div className="result" style={{ color: COLORS.path }}>
             <Tex>{`\\vec r_i = ${T(r1)}`}</Tex>
           </div>
@@ -278,7 +279,7 @@ function PositionMode({ cfg, xr, yr, own, onCustom }) {
             <Tex>{`\\Delta\\vec r_i = \\vec r_{i+1} - \\vec r_i = (${fmt(r2[0], 2)} - ${paren(r1[0])},\\, ${fmt(r2[1], 2)} - ${paren(r1[1])}) = ${T(d)}`}</Tex>
           </div>
           <div className="help">A point (x, y) and its position vector r = (x, y) are the same numbers.</div>
-        </div>
+        </Readout>
         <div className="viewer-hint">Drag the tips of rᵢ and rᵢ₊₁</div>
       </div>
     </div>
@@ -317,7 +318,7 @@ function SumMode({ st, R, field, grid, k, xr, yr, path, pathOk, pts, spec, setDr
               </>
             )}
           </Plane2D>
-          <div className="plane-readout">
+          <Readout className="plane-readout">
             {R && (
               <div className="result big-result">
                 <Tex>{`\\sum_{i=1}^{${n}} \\vec F(\\vec r_i)\\cdot\\Delta\\vec r_i = ${fmt(R.sum)}`}</Tex>
@@ -334,7 +335,7 @@ function SumMode({ st, R, field, grid, k, xr, yr, path, pathOk, pts, spec, setDr
               <span style={{ color: COLORS.minus }}>■ subtracts (&lt; 0)</span>
               {showF && <span style={{ color: COLORS.F }}>■ F(rᵢ)</span>}
             </div>
-          </div>
+          </Readout>
           {spec?.type === 'spline' && !spec.fixed && <div className="viewer-hint">Drag the blue points to change the path</div>}
         </div>
       </div>
@@ -384,7 +385,7 @@ function ParamMode({ st, xr, yr, path, pathOk, pts }) {
       <div className="stage">
         <div className="plane-stage">
           <Plane2D xr={xr} yr={yr}>{() => null}</Plane2D>
-          <div className="plane-readout">{path?.error && <div className="error-msg">{path.error}</div>}</div>
+          <Readout className="plane-readout">{path?.error && <div className="error-msg">{path.error}</div>}</Readout>
         </div>
       </div>
     )
@@ -422,7 +423,7 @@ function ParamMode({ st, xr, yr, path, pathOk, pts }) {
             </>
           )}
         </Plane2D>
-        <div className="plane-readout">
+        <Readout className="plane-readout">
           <div className="result big-result">
             <Tex>{`t = ${fmt(t, 2)}:\\quad \\vec r(t) = (${fmt(p[0], 2)},\\, ${fmt(p[1], 2)})`}</Tex>
           </div>
@@ -432,7 +433,7 @@ function ParamMode({ st, xr, yr, path, pathOk, pts }) {
           <div className="help">
             Gray: the position vector r(t). Orange: the direction of motion, dr/dt{vk < 1 ? ` (drawn at ${vk} × its length)` : ''}
           </div>
-        </div>
+        </Readout>
       </div>
     </div>
   )
@@ -571,7 +572,7 @@ function FtcMode({ st, ftc, grid, k, xr, yr, setDragPt }) {
             </>
           )}
         </Plane2D>
-        <div className="plane-readout bottom">
+        <Readout className="plane-readout bottom">
           <table className="ftc-table">
             <thead>
               <tr>
@@ -609,7 +610,7 @@ function FtcMode({ st, ftc, grid, k, xr, yr, setDragPt }) {
               <Tex>{`f(x,y) = ${pot.tex}`}</Tex>
             </div>
           )}
-        </div>
+        </Readout>
         {ftc.paths.some((p) => p.drag) && <div className="viewer-hint">Drag the purple point to bend your path</div>}
       </div>
     </div>
@@ -702,7 +703,7 @@ function CompareMode({ cfg, field, grid, k, xr, yr }) {
             </>
           )}
         </Plane2D>
-        <div className="plane-readout bottom">
+        <Readout className="plane-readout bottom">
           <div className="result big-result" style={{ color: COLORS.path }}>
             <Tex>{`\\int_A \\vec F\\cdot d\\vec r = ${fmt(iA)}`}</Tex>
           </div>
@@ -720,9 +721,25 @@ function CompareMode({ cfg, field, grid, k, xr, yr }) {
               </div>
             </div>
           )}
-        </div>
+        </Readout>
         <div className="viewer-hint">Drag P, Q, or the purple point to bend path B</div>
       </div>
     </div>
   )
+}
+
+/** Plain-text name for a path without one: r(t) = (t + 2, t³ + 4), a line from … to …, a circle of radius …. */
+function pathLabel(sp) {
+  const t = (v) =>
+    String(v)
+      .replace(/\^2/g, '²')
+      .replace(/\^3/g, '³')
+      .replace(/\*/g, '')
+      .replace(/pi/g, 'π')
+      .replace(/-/g, '−')
+  const pt = (p) => `(${p.map((c) => t(c)).join(', ')})`
+  if (sp.type === 'param') return `r(t) = (${t(sp.x)}, ${t(sp.y)}), ${t(sp.t[0])} ≤ t ≤ ${t(sp.t[1])}`
+  if (sp.type === 'line') return `line from ${pt(sp.from)} to ${pt(sp.to)}`
+  if (sp.type === 'circle') return `circle of radius ${t(sp.r)} centered at ${pt(sp.c)}`
+  return 'the path from the example'
 }

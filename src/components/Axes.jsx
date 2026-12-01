@@ -13,13 +13,16 @@ const FONT_MATH = `${import.meta.env.BASE_URL}fonts/inter-math-regular.woff`
 const FONT_MATH_BOLD = `${import.meta.env.BASE_URL}fonts/inter-math-bold.woff`
 
 /**
- * Camera-facing text, hidden behind surfaces (depth-tested). Position is in SCENE coords
+ * Camera-facing text, hidden behind surfaces (depth-tested) unless onTop. Position is in SCENE coords
  * (already z-scaled); use useView().P to convert from math coords.
  */
-export function Label3D({ position, children, size = 0.3, color = '#2b333b', bold = false }) {
+export function Label3D({ position, children, size = 0.3, color = '#2b333b', bold = false, onTop = false }) {
+  // onTop: drawn over everything (never hidden behind a surface), e.g. the hover readout.
   return (
-    <Billboard position={position}>
+    <Billboard position={position} renderOrder={onTop ? 999 : 0}>
       <Text
+        renderOrder={onTop ? 999 : 0}
+        material-depthTest={!onTop}
         font={/[^\x00-\x7f]/.test(String(children)) ? (bold ? FONT_MATH_BOLD : FONT_MATH) : bold ? FONT_BOLD : FONT}
         fontSize={size}
         color={color}

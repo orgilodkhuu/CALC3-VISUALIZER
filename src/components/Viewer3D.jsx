@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import Axes from './Axes.jsx'
+import Readout from './Readout.jsx'
 import { ViewContext } from '../lib/view.js'
 import { fmt } from '../lib/formula.js'
 
@@ -13,6 +14,8 @@ import { fmt } from '../lib/formula.js'
  *   bounds   { x: [min,max], y: [min,max], z: [min,max] }  the plot box
  *   zScale   display squash for z (1 = true scale)
  *   view     camera direction [x, y, z] from the box center (math coords), optional
+ *   fit      camera distance factor (< 1 zooms in; the fit uses the box's corner-to-corner sphere, which is
+ *            loose for round pictures such as Topic 24's coordinate cylinders)
  *   fitOrigin  false: frame the camera on the box only (the axes still go through the origin), for a
  *              small picture far from the origin (Topic 20's small loop at (3, 4, 5))
  */
@@ -25,6 +28,7 @@ export default function Viewer3D({
   overlay = null,
   view = null,
   fitOrigin = true,
+  fit = 1,
 }) {
   const controls = useRef()
   const { x, y, z } = bounds
@@ -53,7 +57,7 @@ export default function Viewer3D({
           </group>
         </ViewContext.Provider>
 
-        <FitCamera bounds={bounds} zScale={zScale} controls={controls} view={view} fitOrigin={fitOrigin} />
+        <FitCamera bounds={bounds} zScale={zScale} controls={controls} view={view} fitOrigin={fitOrigin} fit={fit} />
         <OrbitControls
           ref={controls}
           makeDefault
@@ -68,12 +72,12 @@ export default function Viewer3D({
         </button>
       </div>
       {(overlay || zScale !== 1) && (
-        <div className="viewer-overlay">
+        <Readout className="viewer-overlay">
           {overlay}
           {zScale !== 1 && (
             <div className="zscale-note">z axis compressed to fit</div>
           )}
-        </div>
+        </Readout>
       )}
       <div className="viewer-hint">Drag to rotate · scroll to zoom · right-drag to pan</div>
     </div>
@@ -87,7 +91,7 @@ const toThree = (p) => [p[0], p[2], -p[1]]
  * Place the camera so the whole plot box fits the viewer, from a textbook angle
  * (x toward the viewer-left, y to the right, z up). Runs when the box changes.
  */
-function FitCamera({ bounds, zScale, controls, view, fitOrigin }) {
+function FitCamera({ bounds, zScale, controls, view, fitOrigin, fit }) {
   const { camera, size } = useThree()
   const ready = size.width > 0 && size.height > 0
   useEffect(() => {
@@ -100,7 +104,7 @@ function FitCamera({ bounds, zScale, controls, view, fitOrigin }) {
     const R = 0.5 * Math.hypot(bx[1] - bx[0], by[1] - by[0], bz[1] - bz[0])
     const vFov = (camera.fov * Math.PI) / 180
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * (size.width / size.height))
-    const d = (R / Math.sin(Math.min(vFov, hFov) / 2)) * 1.02
+    const d = (R / Math.sin(Math.min(vFov, hFov) / 2)) * 1.02 * fit
     const dir = view ?? [0.78, 0.47, 0.42]
     const n = Math.hypot(...dir)
     const pos = c.map((v, i) => v + (dir[i] / n) * d)
@@ -116,6 +120,6 @@ function FitCamera({ bounds, zScale, controls, view, fitOrigin }) {
       ctl.saveState() // "Reset view" returns here
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bounds, zScale, ready, fitOrigin])
+  }, [bounds, zScale, ready, fitOrigin, fit])
   return null
 }

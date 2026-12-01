@@ -115,7 +115,21 @@ function CrossMode({ cfg, examples, exampleIndex, onExample, onCustom }) {
   const k = [1, 0.5, 0.25, 0.2, 0.1, 0.05].find((c) => area * c <= 1.6 * big) ?? 0.05
   const L = Math.max(M, 2)
   const bounds = useMemo(() => ({ x: [-L, L], y: [-L, L], z: [-L, L] }), [L])
-  const tipLabel = (p, text, color) => <Label3D position={add(p, scale(p, 0.08 / Math.max(norm(p), 1e-9)))} size={L * 0.07} color={color} bold>{text}</Label3D>
+  const tipLabel = (p, text, color, shift = [0, 0, 0]) => (
+    <Label3D position={add(add(p, scale(p, 0.08 / Math.max(norm(p), 1e-9))), shift)} size={L * 0.07} color={color} bold>
+      {text}
+    </Label3D>
+  )
+  // Nearly parallel v and w (e.g. #3a): their tip labels would overlap, so push them apart sideways.
+  const close = nv > 0 && nw > 0 && norm(sub(scale(v, 1 / nv), scale(w, 1 / nw))) < 0.45 && Math.abs(nv - nw) < 0.3 * Math.max(nv, nw) + 1.5
+  const apart = (() => {
+    if (!close) return [0, 0, 0]
+    const d = sub(w, v)
+    const off = sub(d, scale(v, dot(d, v) / (nv * nv))) // part of w − v perpendicular to v
+    const n = norm(off)
+    const dir = n > 1e-6 ? scale(off, 1 / n) : (() => { const c = cross(v, [0, 0, 1]); const m = norm(c) || 1; return scale(c, 1 / m) })()
+    return scale(dir, L * 0.06)
+  })()
   const vwShown = scale(vw, k)
 
   const overlay = (
@@ -154,8 +168,8 @@ function CrossMode({ cfg, examples, exampleIndex, onExample, onCustom }) {
           {area > 1e-9 && <Arrow3D from={[0, 0, 0]} to={vwShown} color={C.vw} width={6} />}
           {showWV && area > 1e-9 && <Arrow3D from={[0, 0, 0]} to={scale(vwShown, -1)} color="#a77fc0" width={4} />}
           <TurnArrow a={v} b={w} color="#333" />
-          {nv > 0 && tipLabel(v, 'v', C.v)}
-          {nw > 0 && tipLabel(w, 'w', C.w)}
+          {nv > 0 && tipLabel(v, 'v', C.v, scale(apart, -1))}
+          {nw > 0 && tipLabel(w, 'w', C.w, apart)}
           {area > 1e-9 && tipLabel(vwShown, 'v × w', C.vw)}
           {showWV && area > 1e-9 && tipLabel(scale(vwShown, -1), 'w × v', '#a77fc0')}
         </Viewer3D>

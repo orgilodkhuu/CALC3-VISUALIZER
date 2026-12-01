@@ -38,6 +38,8 @@ export default function Surface({
   const hover = (e) => {
     if (!onHover) return
     e.stopPropagation()
+    // Dragging to turn the picture: no point readout.
+    if (e.buttons) return onHover(null)
     const p = e.point
     onHover([p.x, -p.z, p.y / zScale])
   }

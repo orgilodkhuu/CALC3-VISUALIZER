@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Plane2D, { Arrow, Handle } from '../components/Plane2D.jsx'
 import { FormulaInput, Slider, Toggle, ExamplePicker, CustomBox, RangeInputs, useCompiled } from '../components/Controls.jsx'
 import Tex from '../components/Tex.jsx'
+import Readout from '../components/Readout.jsx'
 import RichText from '../components/RichText.jsx'
 import { compileFormula, partial, fmt } from '../lib/formula.js'
 import { contourSegments, autoLevels } from '../lib/contours.js'
@@ -101,7 +102,7 @@ export default function FieldScene({ problem, examples, exampleIndex = 0, onExam
               </>
             )}
           </Plane2D>
-          <div className="plane-readout">
+          <Readout className="plane-readout">
             <div className="result" style={{ color: CP }}>
               <Tex>{`\\vec F(${fmt(probe[0], 2)},\\, ${fmt(probe[1], 2)}) = (${fmt(Fp[0])},\\, ${fmt(Fp[1])})`}</Tex>
             </div>
@@ -118,7 +119,7 @@ export default function FieldScene({ problem, examples, exampleIndex = 0, onExam
                 </div>
               </div>
             )}
-          </div>
+          </Readout>
           <div className="viewer-hint">Drag the orange point</div>
         </div>
       </div>

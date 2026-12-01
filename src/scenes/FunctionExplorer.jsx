@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Viewer3D from '../components/Viewer3D.jsx'
 import Surface from '../components/Surface.jsx'
 import { Curve3D, LevelCurves3D, Point3D, SlicePlane, TangentPlane, sliceCurve } from '../components/Overlays3D.jsx'
@@ -112,7 +112,15 @@ export default function FunctionExplorer({ problem, examples, exampleIndex = 0, 
     trueScale: P.zScale === 1,
     resolution: 90,
   })
+  // Point under the mouse: shown only after the pointer rests (no flickering numbers while it moves).
+  const [rawHover, setRawHover] = useState(null)
   const [hover, setHover] = useState(null)
+  useEffect(() => {
+    if (!rawHover) return setHover(null)
+    setHover(null)
+    const id = setTimeout(() => setHover(rawHover), 350)
+    return () => clearTimeout(id)
+  }, [rawHover])
   const [tableHover, setTableHover] = useState(null)
   const set = (k) => (v) => setOpts((o) => ({ ...o, [k]: v }))
 
@@ -207,12 +215,19 @@ export default function FunctionExplorer({ problem, examples, exampleIndex = 0, 
     'trueScale',
   ]
   const moreToggles = [...new Set(relevant)].filter((k) => !mainToggles.includes(k))
-  const hoverText = hover && `(x, y, z) = (${fmt(hover[0], 2)}, ${fmt(hover[1], 2)}, ${fmt(hover[2], 2)})`
+  // Rounded to a tenth, with z = f at the rounded point, so the three numbers agree.
+  const hoverPt = (() => {
+    if (!hover || !f) return null
+    const x = Math.round(hover[0] * 10) / 10
+    const y = Math.round(hover[1] * 10) / 10
+    const z = f(x, y)
+    return Number.isFinite(z) && z >= zr[0] && z <= zr[1] ? [x, y, z] : null
+  })()
 
   return (
     <div className="explorer">
       <div className={`stage ${show2D ? 'with-2d' : ''}`}>
-        <Viewer3D bounds={bounds} zScale={zScale} overlay={hoverText} view={P.view}>
+        <Viewer3D bounds={bounds} zScale={zScale} view={P.view}>
           {f && shown.surface && (
             <Surface
               fn={f}
@@ -222,9 +237,10 @@ export default function FunctionExplorer({ problem, examples, exampleIndex = 0, 
               resolution={opts.resolution}
               meshLines={opts.meshLines}
               opacity={has('partials') && opts.tangentPlane ? 0.85 : 1}
-              onHover={setHover}
+              onHover={setRawHover}
             />
           )}
+          {hoverPt && <Point3D p={hoverPt} color="#333" r={0.06} labelOnTop label={`(${fmt(hoverPt[0], 1)}, ${fmt(hoverPt[1], 1)}, ${fmt(hoverPt[2], 2)})`} />}
 
           {/* Cross sections drawn on the surface */}
           {f && has('cross') && shown.cross && (
@@ -540,7 +556,7 @@ function Walk3D({ f, a, b, f0, fx, fy, dx, dy }) {
     <>
       <Curve3D points={[[a, b, f0], p1]} color="#d62728" width={6} />
       <Curve3D points={[p1, p2]} color="#2ca02c" width={6} />
-      <Point3D p={p2} color="#7b3fe4" r={0.08} />
+      <Point3D p={p2} color="#8e44ad" r={0.08} />
       {Number.isFinite(real) && (
         <>
           <Curve3D points={[p2, [p2[0], p2[1], real]]} color="#555" width={2} dashed />

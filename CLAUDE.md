@@ -16,10 +16,11 @@ npm run build        # must pass before every commit
 npx vite preview     # serve the build (base path /CALC3-VISUALIZER/)
 ```
 
-## Status (Sat 11/28)
+## Status (Mon 11/30): phase 1 finished
 
-- **Done (25 of 27):** 1–25. Topics 19, 20, 23 are on `main`; Topics 1 and 25 were built on branch `topics-1-25` (Oogii reviews before merging).
-- **Next:** the **polish phase** (checklist below).
+- **Done (25 of 27):** 1–25, plus the polish pass below (branch `polish`; Oogii reviews before merging).
+- **Paused:** Oogii is checking open questions with the instructor (Topic 22 #6b first); polish resumes after that.
+- **Next:** projector test (Tue 12/1), demo and handoff (Thu 12/3): the link plus the in-app guide (☰ → "How to use this in class", prints on one page).
 - **Later:** 26 (optimization, Lagrange) and 27 (Jacobian; worksheet not in `worksheets/` yet; would reuse `RegionScene`): not covered in class yet.
 
 ## Working agreements (keep them)
@@ -41,8 +42,10 @@ npx vite preview     # serve the build (base path /CALC3-VISUALIZER/)
 ## Architecture
 
 ```
-src/App.jsx                  top bar, idea tabs, topic drawer; URL #/<topic>/<tab-id>; picks the scene (SCENES);
-                             per-tab store (chosen example, "Your own" values, own path) while the app is open
+src/App.jsx                  top bar, idea tabs, topic drawer; URL #/<topic>/<tab-id> (#/guide = the guide); picks the
+                             scene (SCENES); per-tab store (chosen example, "Your own" values, own path), saved in
+                             localStorage; OwnContext gives CustomBox its "Start over from the example" button
+src/Guide.jsx                "How to use this in class" (one printed page; topic list generated from TOPICS)
 src/topics/index.js          all 27 topics in syllabus order (a topic with `problems` gets a page)
 src/topics/tNN-*.js          one file per topic: { problems: [tab, ...] }; tab fields merge with the chosen example
 src/scenes/FunctionExplorer.jsx   'surface' (f: R²→R): cross sections, contours, table, partials, direction, gradient
@@ -75,6 +78,7 @@ src/components/FieldLayer.jsx     2D: useField, arrows, PathLine, PathDirection,
 src/components/Field3.jsx         3D: useField3, useGrid3, FieldArrows3D (instanced), PaddleWheel3D, DyePuff3D
 src/components/Surface3.jsx       surfaces: SmoothPatches, GridLines, ColoredQuads, PieceTiles, LoopLines, FlowThrough,
                                   LoopWalkers, signRGB, boxAround
+src/components/Readout.jsx        readout box on a picture with a – button to fold it (remembered for all readouts)
 src/components/Graph2D.jsx        2D graph with separate x and y scales (fills its box), curveD
 src/components/PatchInputs.jsx    "Your own" surface: x, y, z (s, t), s and t limits, flip, for each part
 src/components/Controls.jsx       Slider, Toggle, FormulaInput, ExamplePicker, CustomBox, NumBox, PairInput,
@@ -117,27 +121,23 @@ To add a scene: `src/scenes/XScene.jsx` taking `{ problem, examples, exampleInde
 4. Check numbers against the worksheet answers with a small node script importing `src/lib/*.js` and the topic config.
 5. Run the wording grep above.
 
-## Polish phase checklist (after the remaining topics)
+## Polish (done Mon 11/30, branch `polish`)
 
-- Visual design pass: one palette across scenes (orange = the point/F, blue = path, purple = second path / v × w, green/red = positive/negative), consistent fonts, spacing and readout style.
-- Projector test at 1280×800 and 1920×1080; contrast of the gray field arrows; dot sizes in animations.
-- One-page "how to use this in class" guide: topics, tabs, Example list, "Your own…", More, Reset view, Play / Show the flow.
-- "Your own…" values are lost on reload; decide whether to save them to localStorage.
-- Long example names are cut off in the dropdown at 1280 (e.g. Topics 12, 17): shorten or widen the panel.
-- Touch/trackpad dragging; performance on a classroom PC (3D arrows in 12, 17, 21; Topic 14 at 30 × 30).
-- The drawer should mark which topics are ready (26, 27 still say "coming soon").
-- Topic 9 "Adding up F · Δr": single-path examples show "Path from the example" in the Path list; show the r(t) formula instead.
-- Topic 10 FTC table: column headers are small.
-- Topic 14: for non-rectangular regions, boxes are kept when their center is in R; maybe say so in the caption.
-- Topic 16 wedges: the readout can still cover part of some regions at 1280.
-- Topic 17: "curl F" and "u" labels overlap when the axle is aimed along curl F; paddle blades are large at some sizes.
-- Topic 18: with nearly parallel v and w (#3a) the v/w labels overlap.
-- Topic 21: the worksheet's corner-anchored box converges slowly (117.5 vs 116 at side 0.01); optional "centered box" under More.
-- 3D readouts (top right) can cover axis labels at 1280; consider moving them into the panel or making them collapsible.
-- Topics 22/24 pieces: kept when the center is in R, so curved edges converge unevenly (24 #3c half cone: 332k with 8 pieces per side vs exact 251k).
-- Topic 22 "Regions": worksheet #6b paraboloid looks odd because its bounds as written reverse past r = √5 (see notes).
-- Topic 24 "Cylindrical and spherical": at 1920 the picture is small (fixed box ±6). "Small pieces dV": edge labels can overlap on thin pieces.
-- Topic 11: "Several levels" + "Gradient vectors" together is busy; the gradient tab's point P is not kept in the "Your own" store.
+Done: one palette (vectors v orange, w teal, v + w / v × w purple everywhere; one purple #8e44ad; darker field arrows);
+"Your own…" saved in localStorage with "↺ Start over from the example"; readouts on pictures fold away (–); Example box
+shows long names wrapped (native list underneath); drawer marks 26, 27 "later" and links the guide; Topic 9 path list
+shows r(t); Topic 10 table headers; Topic 14 caption; Topic 17/20 labels pushed apart when u ∥ curl F, smaller blades;
+Topic 18 v/w labels apart when nearly parallel; Topic 21 "Center the box" under More; Topic 24 coordinates zoomed in;
+Topic 11 P and v kept in "Your own", several levels / gradient vectors one at a time; Topic 25 tab "The FTC fails";
+surface hover (Topics 2–4, 7): no flickering numbers; when the pointer rests 0.35 s a dot and "(x, y, z)" (rounded,
+z = f at the rounded point) appear on the surface, drawn on top; nothing while dragging; a broken saved tab shows
+"Reset this tab" (TabGuard in App.jsx).
+
+Still open:
+- Projector test on the real classroom PC: performance of 3D arrows (12, 17, 21), Topic 14 at 30 × 30; touch/trackpad.
+- Topic 22 "Regions": worksheet #6b (see notes; waiting for the instructor). Option ready: keep it as written (renamed to flag it) and add the radius-√5 version as a second example.
+- Topics 22/24 pieces: kept when the center is in R, so curved edges converge unevenly (24 #3c: 332k with 8 per side vs 251k).
+- Topic 24 "Small pieces dV": edge labels can overlap on thin pieces.
 
 ## Notes from the worksheets
 

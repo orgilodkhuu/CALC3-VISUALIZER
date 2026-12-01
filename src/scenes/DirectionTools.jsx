@@ -7,7 +7,7 @@ import { fmt } from '../lib/formula.js'
 // Shared colors so the same object looks the same in every view.
 export const C = {
   v: '#e4572e', // direction vector v / u
-  grad: '#7b3fe4', // gradient
+  grad: '#8e44ad', // gradient
   tangent: '#222',
 }
 

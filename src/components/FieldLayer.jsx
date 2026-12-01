@@ -9,7 +9,7 @@ import { curl2D } from '../lib/formula.js'
  */
 
 export const COLORS = {
-  field: '#5b6b7c', // field arrows
+  field: '#4a5868', // field arrows (dark enough for a projector)
   F: '#e4572e', // F at a point (orange, as in Topic 8)
   path: '#1f4e8c', // the path C
   plus: '#2a9d3c', // F · Δr > 0

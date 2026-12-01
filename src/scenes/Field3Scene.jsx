@@ -217,7 +217,7 @@ function PathsMode({ cfg, F, field, panelTop }) {
     <div className="explorer">
       <div className="stage">
         <Viewer3D bounds={bounds} overlay={overlay}>
-          {showField && <FieldArrows3D items={items} k={k} opacity={0.45} headMax={step * 0.15} />}
+          {showField && <FieldArrows3D items={items} k={k} opacity={0.6} headMax={step * 0.15} />}
           {pts.map((p, i) => (
             <Curve3D key={i} points={p} color={colors[i]} width={5} />
           ))}
@@ -293,6 +293,9 @@ function CurlMode({ cfg, F, field, panelTop }) {
   const cShown = nc > 0 ? scale(c, (L * 0.8) / nc) : c
   const deg = (r) => fmt((r * 180) / Math.PI, 0)
   const aim = () => nc > 0 && setAng(toAngles(c))
+  // When u points (almost) along curl F, push the two labels apart sideways so they don't overlap.
+  const aligned = nc > 0 && dot(u, c) / nc > 0.94
+  const side = scale(frame(u)[0], aligned ? L * 0.14 : 0)
 
   const overlay = (
     <div className="boxes-readout">
@@ -312,15 +315,15 @@ function CurlMode({ cfg, F, field, panelTop }) {
     <div className="explorer">
       <div className="stage">
         <Viewer3D bounds={bounds} overlay={overlay}>
-          <FieldArrows3D items={items} k={k} opacity={0.5} headMax={L * 0.07} />
-          <PaddleWheel3D p={p} u={u} omega={around / 2} radius={L * 0.35} />
+          <FieldArrows3D items={items} k={k} opacity={0.6} headMax={L * 0.07} />
+          <PaddleWheel3D p={p} u={u} omega={around / 2} radius={L * 0.28} />
           <Arrow3D from={p} to={add(p, scale(u, L * 0.75))} color="#222" width={4} />
-          <Label3D position={add(p, scale(u, L * 0.85))} size={L * 0.09} color="#222" bold>
+          <Label3D position={sub(add(p, scale(u, L * 0.85)), side)} size={L * 0.09} color="#222" bold>
             u
           </Label3D>
           {showCurl && nc > 1e-9 && <Arrow3D from={p} to={add(p, cShown)} color="#8e44ad" width={6} />}
           {showCurl && nc > 1e-9 && (
-            <Label3D position={add(p, scale(cShown, 1.12))} size={L * 0.09} color="#8e44ad" bold>
+            <Label3D position={add(add(p, scale(cShown, 1.12)), side)} size={L * 0.09} color="#8e44ad" bold>
               curl F
             </Label3D>
           )}
@@ -383,8 +386,11 @@ function BoxFaces({ c, s, faces }) {
 function DivMode({ cfg, F, field, panelTop }) {
   const c = cfg.point ?? [0, 0, 0]
   const [s, setS] = useState(cfg.size ?? 1)
+  // The worksheet puts the box's lower-left-back corner at (a, b, c); centered on (a, b, c) it converges faster.
+  const [centered, setCentered] = useState(false)
+  const corner = centered ? c.map((v) => v - s / 2) : c
   const [flow, setFlow] = useState(false)
-  const faces = useMemo(() => (F ? boxFluxes(F, c, s) : []), [F, c[0], c[1], c[2], s]) // eslint-disable-line react-hooks/exhaustive-deps
+  const faces = useMemo(() => (F ? boxFluxes(F, corner, s) : []), [F, corner[0], corner[1], corner[2], s]) // eslint-disable-line react-hooks/exhaustive-deps
   const total = faces.reduce((t, f) => t + f.flux, 0)
   const V = s * s * s
   const divHere = field.ok ? field.div.fn(...c) : NaN
@@ -429,9 +435,9 @@ function DivMode({ cfg, F, field, panelTop }) {
     <div className="explorer">
       <div className="stage">
         <Viewer3D bounds={bounds} overlay={overlay}>
-          <FieldArrows3D items={items} k={k} opacity={0.35} headMax={L * 0.06} />
-          <BoxFaces c={c} s={s} faces={faces} />
-          {flow && F && <DyePuff3D F={F} c={c} s={s} />}
+          <FieldArrows3D items={items} k={k} opacity={0.55} headMax={L * 0.06} />
+          <BoxFaces c={corner} s={s} faces={faces} />
+          {flow && F && <DyePuff3D F={F} c={corner} s={s} />}
           <FieldArrows3D items={faceArrows} k={k} color="#e4572e" opacity={1} headMax={L * 0.1} />
           <Point3D p={c} color="#e4572e" r={0.06} label="(a, b, c)" />
         </Viewer3D>
@@ -445,6 +451,7 @@ function DivMode({ cfg, F, field, panelTop }) {
         {flow && <div className="help flow-help">A puff of dye starts in the box and F carries it. It spreads out where div F &gt; 0, squeezes together where div F &lt; 0, and keeps its size where div F = 0.</div>}
         <details className="more">
           <summary>More</summary>
+          <Toggle label="Center the box on the point (closer for the same size)" checked={centered} onChange={setCentered} />
           {field.ok && (
             <div className="current-f">
               <Tex>{`\\text{div}\\,\\vec F = \\frac{\\partial F_1}{\\partial x} + \\frac{\\partial F_2}{\\partial y} + \\frac{\\partial F_3}{\\partial z} = ${field.div.tex}`}</Tex>
@@ -529,6 +536,8 @@ function LoopMode({ cfg, F, field, panelTop }) {
   })
   const cShown = nc > 0 ? scale(c, (L * 0.8) / nc) : c
   const aim = () => nc > 0 && setA(c.map((x) => Number(x.toFixed(2))))
+  const aligned = nc > 0 && dot(u, c) / nc > 0.94
+  const side = scale(e1, aligned ? L * 0.14 : 0)
   const sq = (v) => (Number.isFinite(v) && Math.abs(v) < 1 && v !== 0 ? String(Number(v.toPrecision(3))) : fmt(v, 3))
 
   const overlay = (
@@ -550,7 +559,7 @@ function LoopMode({ cfg, F, field, panelTop }) {
     <div className="explorer">
       <div className="stage">
         <Viewer3D bounds={bounds} overlay={overlay} fitOrigin={false}>
-          <FieldArrows3D items={items} k={k} opacity={0.4} headMax={L * 0.06} />
+          <FieldArrows3D items={items} k={k} opacity={0.55} headMax={L * 0.06} />
           <ColoredQuads quads={[corners]} colors={[[0.62, 0.7, 0.78]]} opacity={0.35} edges={false} />
           <Curve3D points={[...corners, corners[0]]} color="#1f4e8c" width={5} />
           <FieldArrows3D items={dirArrows} k={1} color="#1f4e8c" opacity={1} headMax={Math.min(h * 0.25, L * 0.08)} />
@@ -558,13 +567,13 @@ function LoopMode({ cfg, F, field, panelTop }) {
           {ok && <PaddleWheel3D p={p} u={u} omega={around / 2} radius={Math.max(h * 0.45, L * 0.12)} />}
           {ok && <Arrow3D from={p} to={add(p, scale(u, L * 0.75))} color="#222" width={4} />}
           {ok && (
-            <Label3D position={add(p, scale(u, L * 0.85))} size={L * 0.09} color="#222" bold>
+            <Label3D position={sub(add(p, scale(u, L * 0.85)), side)} size={L * 0.09} color="#222" bold>
               a
             </Label3D>
           )}
           {nc > 1e-9 && <Arrow3D from={p} to={add(p, cShown)} color="#8e44ad" width={6} />}
           {nc > 1e-9 && (
-            <Label3D position={add(p, scale(cShown, 1.12))} size={L * 0.09} color="#8e44ad" bold>
+            <Label3D position={add(add(p, scale(cShown, 1.12)), side)} size={L * 0.09} color="#8e44ad" bold>
               curl F
             </Label3D>
           )}

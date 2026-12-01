@@ -9,7 +9,7 @@ export default {
   problems: [
     {
       id: 'ftc-fails',
-      title: 'When the FTC fails',
+      title: 'The FTC fails',
       scene: 'graph',
       mode: 'integral',
       n: 9,

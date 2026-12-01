@@ -21,7 +21,8 @@ npm run build      # production build in dist/
 
 ```
 src/
-  App.jsx                    top bar, problem tabs, topic drawer; URL is #/<topic>/<problem>
+  App.jsx                    top bar, problem tabs, topic drawer; URL is #/<topic>/<problem>; saves "Your own" inputs
+  Guide.jsx                  "How to use this in class" page (#/guide), prints on one page
   topics/index.js            MATH 260 topics in syllabus order (numbers match the topic worksheets)
   topics/tNN-*.js            one config per topic: 2–4 idea tabs, examples from the worksheet
   scenes/FunctionExplorer.jsx  the f: R^2 -> R scene (Topics 2, 3, 4, 7)
@@ -49,6 +50,7 @@ src/
   components/Field3.jsx      shared 3D field pieces: useField3, instanced field arrows, 3D paddle wheel
   components/Surface3.jsx    surface drawing: smooth patches, grid lines, colored pieces, flow through a
                              surface, dots walking small loops
+  components/Readout.jsx     readout box on a picture that folds away
   components/Graph2D.jsx     2D graph with separate x and y scales
   components/PatchInputs.jsx  "Your own" surface: r(s, t) and the s, t limits for each part
   components/BoundsInputs.jsx  "Your own" region typed as iterated-integral bounds
